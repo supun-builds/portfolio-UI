@@ -66,7 +66,7 @@ export function Hero({ profile, projects }: { profile: Profile; projects: Projec
           </div>
 
           <div className="hero-layer hero-copy" style={{ "--share": 0.42 } as CSSProperties}>
-            <div className="lg:max-w-[27cqw]">
+            <div className="lg:max-w-[calc(var(--stage)*0.27)]">
               {profile.openToWork && (
                 <p className="flex items-center gap-2 font-mono text-xs text-gold">
                   <span aria-hidden="true" className="size-1.5 rounded-full bg-gold" /> Open to work
