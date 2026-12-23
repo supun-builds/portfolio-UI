@@ -12,6 +12,16 @@ const EMBERS = [
   [73, 36, 4, 0.8, 6.8], [78, 28, 3, 3, 8.6], [83, 34, 2, 6.2, 7.2], [88, 24, 4, 1.8, 9.2], [93, 30, 3, 4.2, 7.8], [31, 26, 2, 6.8, 8.4],
 ];
 
+/** Stars above the horizon: [left %, top %, size px, delay s, duration s]. */
+const STARS = [
+  [4, 30, 2, 0, 4.2], [9, 9, 1.5, 1.6, 5], [14, 38, 2, 2.8, 4.6], [20, 22, 1.5, 0.7, 5.4], [26, 6, 2, 3.4, 4], [32, 34, 2.5, 1.1, 5.2],
+  [37, 16, 1.5, 2.2, 4.4], [43, 40, 2, 0.4, 4.8], [48, 8, 2, 3, 5.6], [55, 28, 1.5, 1.9, 4.2], [61, 36, 2.5, 0.9, 5], [66, 5, 2, 2.6, 4.6],
+  [71, 32, 2, 3.8, 5.2], [76, 18, 1.5, 0.2, 4], [81, 39, 2.5, 1.4, 4.8], [86, 10, 2, 2.9, 5.4], [90, 31, 2, 0.6, 4.4], [94, 20, 2.5, 3.2, 5], [97, 37, 1.5, 2, 4.6],
+];
+
+/** Shooting stars: [left %, top %, delay s, duration s]. Each is only visible for a moment of its cycle. */
+const STREAKS = [[88, 4, 2, 11], [62, 2, 6.5, 14], [104, 16, 10, 17]];
+
 /** One half of the name. Letters rise in on load, then roll through a crimson copy of themselves every few seconds. */
 function NameHalf({ text, from }: { text: string; from: number }) {
   return (
@@ -39,7 +49,20 @@ export function Hero({ profile, projects }: { profile: Profile; projects: Projec
   return (
     <HeroMotion className="hero">
       {/* The copy moves faster than the name, so the role line never slides onto it. */}
-      <div aria-hidden="true" className="hero-layer hero-sky" style={{ "--share": 0.6 } as CSSProperties}><div className="hero-horizon" /></div>
+      <div aria-hidden="true" className="hero-layer hero-sky" style={{ "--share": 0.6 } as CSSProperties}>
+        {/* The horizon comes last: its dark disc hides the lower half of everything behind it. */}
+        <div className="hero-rays" />
+        <div className="hero-glow" />
+        {STARS.map(([x, y, size, delay, duration], i) => (
+          <span key={i} className="hero-star" style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, animationDelay: `${delay}s`, animationDuration: `${duration}s` }} />
+        ))}
+        {STREAKS.map(([x, y, delay, duration], i) => (
+          <span key={i} className="hero-streak" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${delay}s`, animationDuration: `${duration}s` }} />
+        ))}
+        <div className="hero-wave" />
+        <div className="hero-wave" style={{ animationDelay: "-4.5s" }} />
+        <div className="hero-horizon" />
+      </div>
       <div aria-hidden="true" className="absolute inset-0">
         {EMBERS.map(([x, y, size, delay, duration], i) => (
           <span key={i} className="hero-ember" style={{ left: `${x}%`, bottom: `${y}%`, width: size, height: size, animationDelay: `${delay}s`, animationDuration: `${duration}s` }} />
