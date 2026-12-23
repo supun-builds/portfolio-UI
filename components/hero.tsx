@@ -3,7 +3,8 @@ import type { Profile, Project } from "@/lib/api";
 import { fitName } from "@/lib/fit-name";
 import { splitTitle } from "@/lib/text";
 import { HeroMotion } from "./hero-motion";
-import { DownloadIcon, GithubIcon, LinkedinIcon } from "./icons";
+import { HeroSilk } from "./hero-silk";
+import { DownloadIcon, ExternalIcon, GithubIcon, LinkedinIcon } from "./icons";
 import { Accent } from "./section-title";
 
 /** Sparks that lift off the horizon: [left %, start height %, size px, delay s, duration s]. */
@@ -11,16 +12,6 @@ const EMBERS = [
   [38, 40, 3, 0, 7], [46, 30, 4, 2.4, 8], [53, 34, 2, 4.8, 6.5], [58, 26, 3, 1.2, 9], [63, 38, 5, 3.6, 7.5], [68, 30, 2, 5.6, 8],
   [73, 36, 4, 0.8, 6.8], [78, 28, 3, 3, 8.6], [83, 34, 2, 6.2, 7.2], [88, 24, 4, 1.8, 9.2], [93, 30, 3, 4.2, 7.8], [31, 26, 2, 6.8, 8.4],
 ];
-
-/** Stars above the horizon: [left %, top %, size px, delay s, duration s]. */
-const STARS = [
-  [4, 30, 2, 0, 4.2], [9, 9, 1.5, 1.6, 5], [14, 38, 2, 2.8, 4.6], [20, 22, 1.5, 0.7, 5.4], [26, 6, 2, 3.4, 4], [32, 34, 2.5, 1.1, 5.2],
-  [37, 16, 1.5, 2.2, 4.4], [43, 40, 2, 0.4, 4.8], [48, 8, 2, 3, 5.6], [55, 28, 1.5, 1.9, 4.2], [61, 36, 2.5, 0.9, 5], [66, 5, 2, 2.6, 4.6],
-  [71, 32, 2, 3.8, 5.2], [76, 18, 1.5, 0.2, 4], [81, 39, 2.5, 1.4, 4.8], [86, 10, 2, 2.9, 5.4], [90, 31, 2, 0.6, 4.4], [94, 20, 2.5, 3.2, 5], [97, 37, 1.5, 2, 4.6],
-];
-
-/** Shooting stars: [left %, top %, delay s, duration s]. Each is only visible for a moment of its cycle. */
-const STREAKS = [[88, 4, 2, 11], [62, 2, 6.5, 14], [104, 16, 10, 17]];
 
 /** One half of the name. Letters rise in on load, then roll through a crimson copy of themselves every few seconds. */
 function NameHalf({ text, from }: { text: string; from: number }) {
@@ -44,24 +35,15 @@ export function Hero({ profile, projects }: { profile: Profile; projects: Projec
     profile.bio?.trim() ||
     "I build online stores, mobile apps and the APIs behind them, mostly with Next.js, Node.js and Flutter. My final year thesis was a secure voting system for simulated elections.";
   const live = projects.find((p) => p.liveUrl);
+  const liveTitle = splitTitle(live?.title ?? "");
   const fit = fitName(name);
 
   return (
     <HeroMotion className="hero">
       {/* The copy moves faster than the name, so the role line never slides onto it. */}
       <div aria-hidden="true" className="hero-layer hero-sky" style={{ "--share": 0.6 } as CSSProperties}>
-        {/* The horizon comes last: its dark disc hides the lower half of everything behind it. */}
-        <div className="hero-rays" />
-        <div className="hero-glow" />
-        {STARS.map(([x, y, size, delay, duration], i) => (
-          <span key={i} className="hero-star" style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, animationDelay: `${delay}s`, animationDuration: `${duration}s` }} />
-        ))}
-        {STREAKS.map(([x, y, delay, duration], i) => (
-          <span key={i} className="hero-streak" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${delay}s`, animationDuration: `${duration}s` }} />
-        ))}
-        <div className="hero-wave" />
-        <div className="hero-wave" style={{ animationDelay: "-4.5s" }} />
         <div className="hero-horizon" />
+        <HeroSilk />
       </div>
       <div aria-hidden="true" className="absolute inset-0">
         {EMBERS.map(([x, y, size, delay, duration], i) => (
@@ -106,9 +88,24 @@ export function Hero({ profile, projects }: { profile: Profile; projects: Projec
             </div>
             <div className="flex items-center gap-4 lg:flex-col lg:items-end">
               {live && (
-                <p className="font-mono text-xs text-mute">
-                  Live now: <a href={live.liveUrl} target="_blank" rel="noopener noreferrer" className="text-link text-cream">{splitTitle(live.title).name}</a>
-                </p>
+                <>
+                  <p className="font-mono text-xs text-mute lg:hidden">
+                    Live now: <a href={live.liveUrl} target="_blank" rel="noopener noreferrer" className="text-link text-cream">{liveTitle.name}</a>
+                  </p>
+                  <a
+                    href={live.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hidden w-[calc(var(--stage)*0.21)] border border-line bg-night/80 p-5 transition-colors duration-300 ease-settle hover:border-crimson lg:block xl:p-6"
+                  >
+                    <span className="flex items-center gap-2 font-mono text-xs text-gold">
+                      <span aria-hidden="true" className="size-1.5 rounded-full bg-rose" /> Live now
+                    </span>
+                    <span className="heading-5 mt-3 block">{liveTitle.name}</span>
+                    {liveTitle.kind && <span className="body-6 mt-1 block text-mute">{liveTitle.kind}</span>}
+                    <span className="button-sm mt-4 flex items-center gap-2"><span className="text-link">Visit site</span> <ExternalIcon /></span>
+                  </a>
+                </>
               )}
               {(profile.githubUrl || profile.linkedinUrl) && (
                 <div className="flex gap-3">
