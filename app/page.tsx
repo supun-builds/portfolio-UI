@@ -1,6 +1,7 @@
 import { getPortfolio } from "@/lib/api";
 import { Connect } from "@/components/connect";
 import { Hero } from "@/components/hero";
+import { ArrowUpIcon } from "@/components/icons";
 import { Nav } from "@/components/nav";
 import { Research } from "@/components/research";
 import { Tools } from "@/components/tools";
@@ -10,23 +11,30 @@ export const revalidate = 60;
 
 export default async function Home() {
   const { profile, projects, technologies, research } = await getPortfolio();
+  const name = profile.fullName || "Supun Silva";
+  const links = [
+    { label: "Work", id: "work" },
+    ...(research.length ? [{ label: "Research", id: "research" }] : []),
+    ...(technologies.length ? [{ label: "Tools", id: "tools" }] : []),
+  ];
   return (
     <>
-      <a href="#work" className="sr-only z-50 rounded-full bg-violet px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to projects</a>
-      <Nav profile={profile} />
+      <a href="#work" className="btn btn-primary sr-only z-50 focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-4 focus:py-2">Skip to projects</a>
+      <Nav name={name} links={links} />
       <main>
-        <Hero profile={profile} technologies={technologies} />
-        <Tools technologies={technologies} />
-        <Work projects={projects} />
-        <Research research={research} profile={profile} />
-        <Connect profile={profile} />
+        <Hero profile={profile} projects={projects} />
+        {/* Opaque and above the hero, so it slides over it while the hero lags behind. */}
+        <div className="relative z-10 bg-night">
+          <Work projects={projects} />
+          <Research research={research} profile={profile} />
+          <Tools technologies={technologies} projects={projects} />
+          <Connect profile={profile} />
+        </div>
       </main>
-      <footer className="border-t border-line/50">
-        <div className="mx-auto flex w-full max-w-[88rem] flex-wrap items-center justify-between gap-3 px-5 py-8 text-sm text-mute md:px-10">
-          <p>© {new Date().getFullYear()} {profile.fullName} · Built with Next.js</p>
-          <a href="#top" className="inline-flex items-center gap-1.5 transition hover:text-fog">
-            ↑ Back to top
-          </a>
+      <footer className="border-t border-line">
+        <div className="shell flex font-mono text-xs text-mute flex-wrap items-center justify-between gap-4 py-8">
+          <p>© {new Date().getFullYear()} {name}</p>
+          <a href="#top" className="inline-flex items-center gap-2 hover:text-cream">Back to top <ArrowUpIcon /></a>
         </div>
       </footer>
     </>
