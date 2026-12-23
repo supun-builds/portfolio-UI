@@ -1,26 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import { Anton, Cormorant_Garamond, Inter, JetBrains_Mono } from "next/font/google";
 import { getPortfolio } from "@/lib/api";
 import "./globals.css";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://portfolio-ui-tau-one.vercel.app";
 
-// Bricolage has a width axis; the hero alternates wide and condensed lines with it.
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
-  subsets: ["latin"],
-  axes: ["wdth", "opsz"],
-  display: "swap",
-});
-const instrument = Instrument_Sans({
-  variable: "--font-instrument",
-  subsets: ["latin"],
-  display: "swap",
-});
+const anton = Anton({ variable: "--font-anton", weight: "400", subsets: ["latin"], display: "swap" });
+const cormorant = Cormorant_Garamond({ variable: "--font-cormorant", weight: "600", style: ["normal", "italic"], subsets: ["latin"], display: "swap" });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], display: "swap" });
+const fonts = [anton, cormorant, inter, jetbrains].map((f) => f.variable).join(" ");
 
 export const viewport: Viewport = {
-  themeColor: "#07091a",
+  themeColor: "#0a090b",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -174,7 +167,7 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang="en" className={`${bricolage.variable} ${instrument.variable}`}>
+    <html lang="en" className={fonts}>
       <head>
         <meta name="thumbnail" content={photoUrl} />
         <link rel="image_src" href={photoUrl} />
