@@ -70,10 +70,19 @@
 /* Sections touch, and take turns between two shades, so no line or gap is needed to tell them apart. */
 .sections { position: relative; z-index: 10; background: var(--color-night); }
 .sections > section { --own: var(--color-night); --above: var(--color-wine); position: relative; }
-.sections > section:nth-of-type(even) { --own: var(--color-wine); --above: var(--color-night); background: var(--own); }
+.sections > section:nth-of-type(even) { --own: var(--color-wine); --above: var(--color-night); }
 .sections > section:first-of-type { padding-top: var(--over); }
-/* Soft light at two edges of the first section, clear of its joins. */
-#work { background: radial-gradient(24rem 20rem at 100% 14rem, rgb(var(--glow) / 0.3), transparent), radial-gradient(26rem 22rem at 0 calc(100% - 26rem), rgb(var(--glow) / 0.34), transparent); }
+/* Soft half circles of light at the edges, a small one high up and a large one low down, on the other sides in every second section.
+   They end before the section does, so the joins never cut through them. */
+.sections > section {
+  --high: 100%; --low: 0%; --high-y: 26rem; --low-y: calc(100% - 24rem); --glow-wide: 1; --glow-tall: 1;
+  --lights: radial-gradient(calc(24rem * var(--glow-wide)) calc(20rem * var(--glow-tall)) at var(--high) var(--high-y), rgb(var(--glow) / 0.3), transparent), radial-gradient(calc(26rem * var(--glow-wide)) calc(22rem * var(--glow-tall)) at var(--low) var(--low-y), rgb(var(--glow) / 0.34), transparent);
+  background: var(--lights), var(--own);
+}
+.sections > section:nth-of-type(even) { --high: 0%; --low: 100%; }
+#work { --high-y: 14rem; } /* its start lies under the ribbons */
+#connect { --high-y: 50%; --low-y: 50%; --glow-tall: 0.88; } /* the shortest section */
+@media (width < 48rem) { .sections > section { --glow-wide: 0.6; } }
 /* From back to front: the shades of the sections, the cube (1), their content (2), the ribbons (3). */
 .sections > section > :not(.join, dialog) { position: relative; z-index: 2; }
 
@@ -343,7 +352,7 @@ section[id] { scroll-margin-top: 4rem; }
 .join-steps > span { flex: 1; margin-left: -1px; background: var(--above); transform-origin: 50% 0; }
 /* Seen through the circle: the section's own shade, behind the cube, and the one above around it. */
 .sections > [data-joining="circle"] { background: var(--above); }
-.join-circle { bottom: 0; z-index: 0; background: var(--own); }
+.join-circle { bottom: 0; z-index: 0; background: var(--lights), var(--own); }
 .sections > [data-joining="lift"] { overflow: hidden; }
 .join-steps > span:first-child { margin-left: 0; }
 .join-lift { height: 5rem; background: linear-gradient(rgb(0 0 0 / 0.6), transparent); }
