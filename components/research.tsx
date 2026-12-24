@@ -1,5 +1,6 @@
 import type { Profile, ResearchItem } from "@/lib/api";
 import { parseDescription, plainBadge } from "@/lib/text";
+import { Card, CardSide } from "./card";
 import { Gallery } from "./gallery";
 import { ExternalIcon, GithubIcon } from "./icons";
 import { Notes } from "./notes";
@@ -43,21 +44,21 @@ function ResearchCard({ item }: { item: ResearchItem }) {
   ].filter(([, url]) => url);
 
   return (
-    <article className="border border-line bg-panel">
+    <Card tilt className="card-frame">
       <div className={item.coverImageUrl ? "grid lg:grid-cols-[1fr_1.35fr]" : undefined}>
         {item.coverImageUrl && (
           <div className="p-5 pb-0 sm:p-8 sm:pb-0 lg:pr-0 lg:pb-8">
-            <Reveal variant="uncover">
+            <Reveal variant="uncover" className="rounded-2xl">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={item.coverImageUrl} alt={`Printed copy of the thesis: ${item.title}`} loading="lazy" className="aspect-[4/5] w-full bg-raise object-cover" />
+              <img src={item.coverImageUrl} alt={`Printed copy of the thesis: ${item.title}`} loading="lazy" className="aspect-[4/5] w-full rounded-2xl bg-raise object-cover" />
             </Reveal>
           </div>
         )}
         <Reveal order={1} className="flex flex-col justify-center">
-          <div className="flex flex-col gap-6 p-5 sm:p-8 lg:p-12">
+          <div className="flex flex-col gap-6 p-5 sm:p-8 lg:p-12 lg:pr-16">
             <div>
               {badge && <p className="label text-gold">{badge}</p>}
-              <h3 className="heading-5 mt-3 md:text-3xl">{item.title}</h3>
+              <h3 className="card-title mt-3 break-words md:text-4xl">{item.title}</h3>
               {item.authors && <p className="body-6 mt-3 text-mute">{item.authors.replace(/\s*·\s*/g, ", ")}</p>}
             </div>
             {intro.map((t, i) => <p key={i} className="body-3 max-w-[72ch] text-mute">{t}</p>)}
@@ -73,11 +74,12 @@ function ResearchCard({ item }: { item: ResearchItem }) {
         </Reveal>
       </div>
       {item.images?.length > 0 && (
-        <div className="border-t border-line p-5 sm:p-8">
-          <h4 className="heading-6 mb-6">Screens and diagrams</h4>
+        <div className="border-t border-line p-5 sm:p-8 lg:pr-16">
+          <h4 className="card-title mb-6">Screens and diagrams</h4>
           <Reveal><Gallery images={item.images} title={item.title} layout="collage" /></Reveal>
         </div>
       )}
-    </article>
+      <CardSide>Research and writing</CardSide>
+    </Card>
   );
 }

@@ -13,13 +13,12 @@ export function Notes({ title, notes, layout = "inline" }: NotesProps) {
   if (!notes.length) return null;
   const bar = layout !== "inline";
   return (
-    <details className={cn(bar && "border-t border-line")}>
+    <details className={cn(bar && "mt-2")}>
       <summary
         className={cn(
-          "button-sm items-center gap-2",
           bar
-            ? "flex justify-between px-5 py-4 transition-colors duration-300 ease-settle hover:bg-raise focus-visible:-outline-offset-2 md:px-6"
-            : "inline-flex py-2"
+            ? "card-foot min-h-12 pt-1 transition-colors duration-300 ease-settle hover:text-rose"
+            : "button-sm inline-flex items-center gap-2 py-2"
         )}
       >
         <span className={cn(!bar && "text-link")}>{title}</span>
@@ -28,7 +27,7 @@ export function Notes({ title, notes, layout = "inline" }: NotesProps) {
       <ul
         className={cn(
           "settle",
-          bar ? "grid gap-5 px-5 pt-2 pb-6 md:px-6" : "mt-3 space-y-4",
+          bar ? "grid gap-5 px-2 pt-4 pb-4 md:px-3" : "mt-3 space-y-4",
           layout === "wide" && "md:grid-cols-2 md:gap-x-10 lg:grid-cols-3"
         )}
       >

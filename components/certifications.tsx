@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import type { Certification } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon, XIcon } from "./icons";
+import { CardNumber } from "./card";
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, ExternalIcon, PauseIcon, PlayIcon, XIcon } from "./icons";
 import { Reveal } from "./reveal";
 import { SectionTitle } from "./section-title";
 
@@ -20,7 +21,7 @@ const REST_MS = 4000;
 /** A touch that moves further than this turns the circle instead of opening a card. */
 const DRAG_PX = 8;
 /** The size a card grows to, compared with the one in the middle. */
-const GROWN = 1.6;
+const GROWN = 1.45;
 /** How far the viewer stands behind the middle of the circle, in radii. Same as in globals.css. */
 const BACK = 0.4;
 /** The radius of the circle in card widths. Same as in globals.css. */
@@ -73,8 +74,12 @@ function lift(from: HTMLImageElement, to: HTMLImageElement, angle: number, layer
   });
   layer.append(copy);
   // The same place on the same circle as the card itself, so the two have exactly the same shape.
-  const grown = new DOMMatrix(getComputedStyle(from.parentElement!).transform).a;
-  const circle = (width * RADIUS) / grown;
+  const card = from.parentElement!;
+  const grown = new DOMMatrix(getComputedStyle(card).transform).a;
+  const larger = width / from.offsetWidth;
+  const circle = (card.offsetWidth * larger * RADIUS) / grown;
+  // Cards turn around their own middle, which is below the middle of the picture.
+  copy.style.transformOrigin = `50% ${height / 2 + (card.offsetHeight / 2 - from.offsetTop - from.offsetHeight / 2) * larger}px`;
   const lay = (x: number, y: number, scale: number, turn: number, radius: number) =>
     `translate(${x}px, ${y}px) scale(${scale}) perspective(${circle * (1 + BACK)}px) translateZ(${radius}px) rotateY(${turn}deg) translateZ(${-radius}px)`;
   // Measured and corrected to land on the card.
@@ -192,7 +197,10 @@ export function Certifications({ certifications }: { certifications: Certificati
       });
     }
     if (flight && from) {
-      v.moving.push(move(flight.copy, [{ transform: flight.start }, { transform: flight.end }], 0, 650));
+      v.moving.push(move(flight.copy, [
+        { transform: flight.start, backgroundColor: "#fff", borderRadius: "1.5rem" },
+        { transform: flight.end, backgroundColor: "rgb(255 255 255 / 0)", borderRadius: "0" },
+      ], 0, 650));
       from.style.opacity = to.style.opacity = "0"; // only the moving copy is seen
     }
     v.tidy = () => {
@@ -277,7 +285,7 @@ export function Certifications({ certifications }: { certifications: Certificati
                   <button
                     type="button"
                     tabIndex={copy ? -1 : undefined}
-                    className="cert-card"
+                    className="card card-small card-frame cert-card"
                     // Keeps mouse focus off the card, or the circle would stay stopped after the large view closes.
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => { if (!ring.current.drag?.moved) open(i); }}
@@ -289,12 +297,14 @@ export function Certifications({ certifications }: { certifications: Certificati
                     }}
                     onBlur={() => hold("focus", false)}
                   >
+                    <CardNumber n={(i % count) + 1} />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={c.imageUrl} alt="" loading="lazy" draggable={false} className="aspect-[4/3] w-full bg-raise object-contain" />
+                    <img src={c.imageUrl} alt="" loading="lazy" draggable={false} className="aspect-[4/3] w-full rounded-xl bg-white object-contain" />
                     <span className="cert-text">
-                      {c.issuedDate && <span className="label text-gold">{showDate(c.issuedDate)}</span>}
-                      <span className="title-4 line-clamp-2 break-words">{c.name}</span>
+                      {c.issuedDate && <span className="label flex items-center gap-2 text-gold"><CalendarIcon className="text-sm" /> {showDate(c.issuedDate)}</span>}
+                      <span className="card-title line-clamp-3 text-lg leading-[1.375rem] break-words">{c.name}</span>
                     </span>
+                    <span className="card-foot h-10">View certificate <ExternalIcon className="text-sm text-rose" /></span>
                   </button>
                 </li>
               );
@@ -325,11 +335,11 @@ export function Certifications({ certifications }: { certifications: Certificati
         className="cert-view m-auto w-[min(64rem,calc(100vw-2rem))] max-w-none text-cream"
       >
         <div className="cert-shade" />
-        <div ref={panel} className="relative max-h-[calc(100dvh-2rem)] overflow-x-hidden overflow-y-auto border border-line bg-panel">
+        <div ref={panel} className="relative max-h-[calc(100dvh-2rem)] overflow-x-hidden overflow-y-auto card-frame">
           <div className="flex items-start justify-between gap-4 p-2 pl-4 md:pl-6">
             <div className="min-w-0 py-2">
               {cert.issuedDate && <p data-line className="label mb-1 text-gold">Issued {showDate(cert.issuedDate)}</p>}
-              <h3 data-line id="cert-name" className="heading-6 break-words">{cert.name}</h3>
+              <h3 data-line id="cert-name" className="card-title break-words">{cert.name}</h3>
             </div>
             <button type="button" onClick={() => play(true)} aria-label="Close" className="btn w-11 shrink-0 px-0 text-xl hover:bg-raise focus-visible:-outline-offset-2"><XIcon /></button>
           </div>

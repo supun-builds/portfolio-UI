@@ -99,12 +99,12 @@ export function Hero({ profile, projects }: { profile: Profile; projects: Projec
                     href={live.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hidden w-[calc(var(--stage)*0.21)] border border-line bg-night/80 p-5 transition-colors duration-300 ease-settle hover:border-crimson lg:block xl:p-6"
+                    className="hidden w-[calc(var(--stage)*0.21)] card card-small card-frame p-5 lg:block xl:p-6"
                   >
                     <span className="flex items-center gap-2 font-mono text-xs text-gold">
                       <span aria-hidden="true" className="size-1.5 rounded-full bg-rose" /> Live now
                     </span>
-                    <span className="heading-5 mt-3 block">{liveTitle.name}</span>
+                    <span className="card-title mt-3 block">{liveTitle.name}</span>
                     {liveTitle.kind && <span className="body-6 mt-1 block text-mute">{liveTitle.kind}</span>}
                     <span className="button-sm mt-4 flex items-center gap-2"><span className="text-link">Visit site</span> <ExternalIcon /></span>
                   </a>
