@@ -245,7 +245,7 @@ export function Certifications({ certifications }: { certifications: Certificati
     if (drag) setTimeout(() => { if (ring.current.drag === drag) ring.current.drag = null; });
   };
 
-  const control = "btn w-11 px-0 text-lg text-cream hover:bg-crimson hover:text-white";
+  const control = "btn w-11 px-0 text-lg text-cream hover:bg-crimson hover:text-on-accent";
   const cert = certifications[Math.min(shown, count - 1)];
 
   return (

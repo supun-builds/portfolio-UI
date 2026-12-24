@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
+import { ThemeButton } from "./theme-button";
 
 export interface NavLink { label: string; id: string }
 
@@ -41,7 +42,7 @@ export function Nav({ name, links }: { name: string; links: NavLink[] }) {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-line bg-night/85 backdrop-blur-md">
-        <div className="shell flex h-16 items-center justify-between gap-6">
+        <div className="shell flex h-16 items-center justify-between gap-3 md:gap-6">
           <a href="#top" onClick={() => setOpen(false)} className="font-accent text-2xl font-semibold">{name}</a>
           <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
             {links.map(({ label, id }) => (
@@ -57,8 +58,10 @@ export function Nav({ name, links }: { name: string; links: NavLink[] }) {
                 {label}
               </a>
             ))}
-            <a href="#connect" className="btn btn-secondary ml-3">Contact me</a>
+            <ThemeButton className="mx-3" />
+            <a href="#connect" className="btn btn-secondary">Contact me</a>
           </nav>
+          <ThemeButton className="mr-1 ml-auto md:hidden" />
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}

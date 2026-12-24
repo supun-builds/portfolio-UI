@@ -34,14 +34,14 @@ export function Gallery({ images, title, layout = "single" }: { images: Shot[]; 
         loading="lazy"
         className="settle size-full object-contain transition-transform duration-500 ease-settle group-hover/card:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
       />
-      <span className={cn("absolute right-3 rounded-lg bg-crimson p-2 text-white opacity-0 transition-opacity duration-300 ease-settle group-hover:opacity-100 group-focus-visible:opacity-100", layout === "single" ? "top-3" : "bottom-3")}>
+      <span className={cn("absolute right-3 rounded-lg bg-crimson p-2 text-on-accent opacity-0 transition-opacity duration-300 ease-settle group-hover:opacity-100 group-focus-visible:opacity-100", layout === "single" ? "top-3" : "bottom-3")}>
         <MaximizeIcon />
       </span>
     </button>
   );
 
   const arrow = "btn w-11 px-0 text-xl hover:bg-raise";
-  const control = "btn w-11 px-0 text-cream hover:bg-crimson focus-visible:-outline-offset-2";
+  const control = "btn w-11 px-0 text-cream hover:bg-crimson hover:text-on-accent focus-visible:-outline-offset-2";
 
   return (
     <div>

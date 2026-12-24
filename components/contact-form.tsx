@@ -4,7 +4,7 @@ import { useState } from "react";
 import { API_URL } from "@/lib/api";
 
 const input =
-  "mt-2 block min-h-11 w-full rounded-lg border border-mute/60 bg-night px-3 py-2 text-base text-cream placeholder:text-mute transition-colors duration-300 ease-settle hover:border-cream aria-invalid:border-rose";
+  "mt-2 block min-h-11 w-full rounded-lg border border-mute/60 bg-night px-3 py-2 text-base text-cream placeholder:text-mute transition-colors duration-300 ease-settle hover:border-cream aria-invalid:border-error";
 
 type Errors = Partial<Record<"name" | "email" | "message", string>>;
 
@@ -17,7 +17,7 @@ function validate(d: Record<string, string>): Errors {
 }
 
 function FieldError({ id, text }: { id: string; text?: string }) {
-  return text ? <span id={id} className="title-4 mt-1 block text-rose">{text}</span> : null;
+  return text ? <span id={id} className="title-4 mt-1 block text-error">{text}</span> : null;
 }
 
 export function ContactForm() {
@@ -102,7 +102,7 @@ export function ContactForm() {
       {/* Honeypot: hidden from people, bots fill it in */}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
 
-      {error && <p role="alert" className="title-4 rounded-lg border border-rose px-3 py-2 text-rose">{error}</p>}
+      {error && <p role="alert" className="title-4 rounded-lg border border-error px-3 py-2 text-error">{error}</p>}
 
       <button type="submit" disabled={state === "sending"} className="btn btn-primary">
         {state === "sending" ? "Sending message" : "Send message"}

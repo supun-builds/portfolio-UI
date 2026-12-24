@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Cormorant_Garamond, Inter, JetBrains_Mono } from "next/font/google";
 import { getPortfolio } from "@/lib/api";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 const SITE_URL =
@@ -167,8 +168,10 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang="en" className={fonts}>
+    // The script may add data-theme before React starts, so a difference on this one element is expected.
+    <html lang="en" className={fonts} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <meta name="thumbnail" content={photoUrl} />
         <link rel="image_src" href={photoUrl} />
         <script
