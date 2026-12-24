@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
-@theme inline {
+/*
+ * Two themes share these names. The values here are the crimson theme; [data-theme="teal"] below gives the same names other values.
+ * Not "inline": the utilities have to read them while the page runs. Three numbers are a colour used at several strengths.
+ */
+@theme {
   --color-night: #0a090b;
   --color-panel: #141115;
   --color-raise: #1f1a1f;
@@ -12,6 +16,30 @@
   --color-crimson-deep: #a91533;
   --color-rose: #ff5470;
   --color-gold: #d9b061;
+  --color-on-accent: #fff; /* text on crimson */
+  --color-error: #ff5470;
+}
+:root {
+  --glow: 209 31 66; --shine: 255 84 112; --shade: 10 9 11;
+  --card-from: #131014; --card-to: #0e0b0e; --edge-from: #7d6a62; --edge-via: #41333a;
+  --ribbon-back: #f3ebdf; --star-back: #d11f42; --star-front: #f3ebdf;
+  --letter-side: #51464a; --letter-face: linear-gradient(#fff 12%, #f3ebdf 42%, #a1958d 90%);
+  --lit-edge: #ff8fa3; --lit-side: #5c0b20; --lit-face: linear-gradient(#ff4d6b 12%, #d11f42 45%, #b81b3c 90%);
+  --silk-deep: 120 14 40; --silk-mid: 209 31 66; --silk-edge: 255 84 112; --silk-warm: 217 176 97; --silk-strength: 1;
+}
+:root[data-theme="teal"] {
+  --color-night: #030d0e; --color-panel: #08191b; --color-raise: #0e2526; --color-wine: #051d1e; --color-line: #1f4745;
+  --color-cream: #eef8f5; --color-mute: #a3bcb8;
+  --color-crimson: #4aeec0; --color-crimson-deep: #8bf8d9; --color-rose: #4aeec0; --color-gold: #45e0b8;
+  --color-on-accent: #03211c; --color-error: #ff8f8a;
+  --glow: 24 178 150; --shine: 74 238 192; --shade: 3 13 14;
+  --card-from: #07191b; --card-to: #051214; --edge-from: #4d7f7b; --edge-via: #1c4644;
+  --ribbon-back: #bfe9e6; --star-back: #0b5d53; --star-front: #03211c;
+  --letter-side: #12514e; --letter-face: linear-gradient(#fff 12%, #e6f3f2 42%, #94b3b2 90%);
+  --lit-edge: #c4ffec; --lit-side: #0a5648; --lit-face: linear-gradient(#8dffe0 12%, #4aeec0 45%, #2cc49c 90%);
+  --silk-deep: 8 104 98; --silk-mid: 20 170 152; --silk-edge: 64 236 208; --silk-warm: 150 255 226; --silk-strength: 1.45;
+}
+@theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-anton), Impact, sans-serif;
   --font-accent: var(--font-cormorant), Georgia, serif;
@@ -41,7 +69,8 @@
 
 /* Sections touch, and take turns between two shades, so no line or gap is needed to tell them apart. */
 .sections { position: relative; z-index: 10; background: var(--color-night); }
-.sections > section:nth-of-type(even) { background: var(--color-wine); }
+.sections > section { --own: var(--color-night); --above: var(--color-wine); position: relative; }
+.sections > section:nth-of-type(even) { --own: var(--color-wine); --above: var(--color-night); background: var(--own); }
 .sections > section:first-of-type { padding-top: var(--over); }
 
 /* The ribbons lie across the join of the hero and the first section. --over is how far they reach into each of the two. */
@@ -55,20 +84,21 @@
 
 @utility btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  min-height: 2.75rem; padding: 0.5rem 1rem; white-space: nowrap;
+  min-height: 2.75rem; padding: 0.5rem 1rem; border-radius: 0.75rem; white-space: nowrap;
   font-size: 0.875rem; line-height: 1.25rem; font-weight: 600;
   transition: background-color 300ms var(--ease-settle), color 300ms var(--ease-settle), border-color 300ms var(--ease-settle), transform 300ms var(--ease-settle);
   &:active { transform: scale(0.98); }
   &:disabled { opacity: 0.6; pointer-events: none; }
 }
-/* The cut corner clips an outside outline, so this button draws its focus ring inside. */
-@utility btn-primary {
-  background: var(--color-crimson); color: #fff;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.625rem), calc(100% - 0.625rem) 100%, 0 100%);
-  &:hover { background: var(--color-crimson-deep); }
-  &:focus-visible { outline: 2px solid #fff; outline-offset: -5px; }
-}
+@utility btn-primary { background: var(--color-crimson); color: var(--color-on-accent); &:hover { background: var(--color-crimson-deep); } }
 @utility btn-secondary { border: 1px solid var(--color-line); color: var(--color-cream); &:hover { border-color: var(--color-rose); background: var(--color-raise); } }
+
+/* Serif titles inside cards. */
+@utility card-title { font-family: var(--font-accent); font-size: 1.75rem; line-height: 1.15; font-weight: 600; font-variant-numeric: lining-nums; text-wrap: balance; }
+@utility pill {
+  border: 1px solid rgb(var(--shine) / 0.55); border-radius: 999px; background: rgb(var(--glow) / 0.2); color: var(--color-cream);
+  padding: 0.25rem 0.75rem; font-family: var(--font-mono); font-size: 0.75rem; line-height: 1rem; font-weight: 500;
+}
 
 @utility text-link {
   text-decoration: underline; text-decoration-color: var(--color-crimson); text-decoration-thickness: 2px; text-underline-offset: 4px;
@@ -80,7 +110,7 @@
 html { font-size: max(100%, min(0.9vw, 1.75rem)); scroll-behavior: smooth; background: var(--color-night); }
 body { background: var(--color-night); color: var(--color-cream); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 button, summary { cursor: pointer; }
-::selection { background: var(--color-crimson); color: #fff; }
+::selection { background: var(--color-crimson); color: var(--color-on-accent); }
 :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
 section[id] { scroll-margin-top: 4rem; }
 
@@ -105,7 +135,7 @@ section[id] { scroll-margin-top: 4rem; }
 .hero-roll { position: relative; display: block; animation: letter-roll 8s calc(3.2s + var(--i) * 110ms) var(--ease-settle) infinite; }
 /* A solid block letter: the letter itself and its stacked shadows are the sides, ::after is the lit face on top. */
 .hero-block {
-  --depth: 0.1em; --edge: #fff; --side: #51464a; --face: linear-gradient(#fff 12%, #f3ebdf 42%, #a1958d 90%);
+  --depth: 0.1em; --edge: #fff; --side: var(--letter-side); --face: var(--letter-face);
   position: relative; display: block; padding-bottom: 0.05em; color: var(--side); /* the padding makes room for the sides */
   text-shadow: -0.005em -0.005em 0 var(--edge),
     calc(var(--depth) * 0.025) calc(var(--depth) * 0.05) 0 var(--side), calc(var(--depth) * 0.05) calc(var(--depth) * 0.1) 0 var(--side),
@@ -121,7 +151,7 @@ section[id] { scroll-margin-top: 4rem; }
 }
 .hero-block::after { content: attr(data-letter); position: absolute; inset: 0; background: var(--face); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
 .hero-block:nth-child(n + 2) { position: absolute; left: 0; top: 100%; }
-.hero-block:nth-child(2) { --edge: #ff8fa3; --side: #5c0b20; --face: linear-gradient(#ff4d6b 12%, #d11f42 45%, #b81b3c 90%); }
+.hero-block:nth-child(2) { --edge: var(--lit-edge); --side: var(--lit-side); --face: var(--lit-face); }
 .hero-block:nth-child(3) { top: 200%; }
 .hero-ember { position: absolute; border-radius: 50%; background: var(--color-rose); box-shadow: 0 0 0.75rem 1px var(--color-crimson); opacity: 0; animation: ember linear infinite; }
 .hero[data-paused="true"] * , .hero[data-paused="true"] *::before, .hero[data-paused="true"] *::after { animation-play-state: paused; }
@@ -149,11 +179,11 @@ section[id] { scroll-margin-top: 4rem; }
 .hero-horizon {
   position: absolute; left: var(--peak-x); top: var(--peak-y); width: var(--disc); aspect-ratio: 1; margin-left: calc(var(--disc) / -2); border-radius: 50%;
   border-top: 2px solid var(--color-rose); background: var(--color-night);
-  box-shadow: 0 -0.5rem 2.5rem rgb(209 31 66 / 0.4), 0 -3rem 10rem rgb(209 31 66 / 0.18), inset 0 2rem 7rem rgb(209 31 66 / 0.16);
+  box-shadow: 0 -0.5rem 2.5rem rgb(var(--glow) / 0.4), 0 -3rem 10rem rgb(var(--glow) / 0.18), inset 0 2rem 7rem rgb(var(--glow) / 0.16);
 }
 /* A soft dark patch behind the small text, and behind the name, keeps it readable when a bright ribbon passes. */
 .hero-role { position: relative; z-index: -1; }
-.hero-role > span { background: rgb(10 9 11 / 0.6); box-shadow: 0 0 0.75rem 0.5rem rgb(10 9 11 / 0.6); }
+.hero-role > span { background: rgb(var(--shade) / 0.6); box-shadow: 0 0 0.75rem 0.5rem rgb(var(--shade) / 0.6); }
 /* On phones the role wraps beside the head instead of running behind it. */
 @media (width < 40rem) {
   .hero-role > :first-child { max-width: 6.5rem; }
@@ -202,38 +232,144 @@ section[id] { scroll-margin-top: 4rem; }
   grid-area: 1 / 1; width: 106vw; margin-left: -3vw; overflow: hidden; padding-block: 0.7em;
   font-family: var(--font-display); font-size: 1.125rem; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap;
 }
-.ribbon-back { background: var(--color-cream); color: var(--color-night); transform: translateY(0.75em) rotate(var(--slant)); }
-.ribbon-front { background: var(--color-crimson); color: #fff; transform: translateY(-0.75em) rotate(calc(var(--slant) * -1)); box-shadow: 0 0.5rem 2rem rgb(10 9 11 / 0.55); }
+.ribbon-back { background: var(--ribbon-back); color: var(--color-night); transform: translateY(0.75em) rotate(var(--slant)); }
+.ribbon-front { background: var(--color-crimson); color: var(--color-on-accent); transform: translateY(-0.75em) rotate(calc(var(--slant) * -1)); box-shadow: 0 0.5rem 2rem rgb(var(--shade) / 0.55); }
 .ribbon-track { display: flex; width: max-content; animation: ribbon linear infinite; }
 .ribbon-back .ribbon-track { animation-direction: reverse; }
 .ribbon-copy { display: flex; flex: none; }
 .ribbon-word { display: flex; align-items: center; flex: none; }
 .ribbon-word::after {
-  content: ""; width: 0.6em; height: 0.6em; margin-inline: 0.9em; background: var(--color-crimson);
+  content: ""; width: 0.6em; height: 0.6em; margin-inline: 0.9em; background: var(--star-back);
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
 }
-.ribbon-front .ribbon-word::after { background: var(--color-cream); }
+.ribbon-front .ribbon-word::after { background: var(--star-front); }
 .ribbons[data-paused="true"] .ribbon-track { animation-play-state: paused; }
 @media (hover: hover) { .ribbons:hover .ribbon-track { animation-play-state: paused; } }
 @media (width >= 48rem) { .ribbon { font-size: 1.75rem; } }
 @keyframes ribbon { to { transform: translateX(-50%); } }
 
-/* ── Scroll transitions, driven by <Reveal> ── */
+/* ── Cards: one frame for the whole page ── */
+/* The edge is a gradient behind the border: soft at the top, crimson at the bottom. */
+.card-frame {
+  border: 1px solid transparent; border-radius: 1.5rem;
+  background:
+    radial-gradient(90% 38% at 50% 100%, rgb(var(--glow) / 0.2), transparent) padding-box,
+    linear-gradient(var(--card-from), var(--card-to)) padding-box,
+    linear-gradient(var(--edge-from), var(--edge-via) 45%, var(--color-rose)) border-box;
+}
+.card { --light: 26rem 11rem; position: relative; isolation: isolate; }
+.card-small { --light: 11rem 5rem; }
+.card::before, .card::after { content: ""; position: absolute; z-index: -1; border-radius: inherit; pointer-events: none; transition: opacity 600ms var(--ease-settle); }
+/* Fine waves, seen only where the crimson light behind them falls: two corners, clear of the text. */
+.card::before {
+  inset: 0; opacity: 0.6;
+  background: radial-gradient(var(--light) at 88% 0, var(--color-rose), transparent), radial-gradient(var(--light) at 0 100%, var(--color-rose), transparent);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='8'%3E%3Cpath d='M0 -32 q40 -26 80 0 t80 0 M0 -24 q40 -26 80 0 t80 0 M0 -16 q40 -26 80 0 t80 0 M0 -8 q40 -26 80 0 t80 0 M0 0 q40 -26 80 0 t80 0 M0 8 q40 -26 80 0 t80 0 M0 16 q40 -26 80 0 t80 0 M0 24 q40 -26 80 0 t80 0 M0 32 q40 -26 80 0 t80 0 M0 40 q40 -26 80 0 t80 0 M0 48 q40 -26 80 0 t80 0' fill='none' stroke='%23000' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+.card::after { inset: -1px; opacity: 0; border: 1px solid var(--color-rose); box-shadow: 0 0 2.5rem rgb(var(--glow) / 0.35); }
+@media (hover: hover) { .card:hover::before { opacity: 1; } .card:hover::after { opacity: 1; } }
+.card-number { display: flex; align-items: center; gap: 1rem; font-family: var(--font-accent); font-size: 1.5rem; line-height: 1; font-weight: 600; font-style: italic; font-variant-numeric: lining-nums; }
+.card-number::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--color-line) calc(100% - 2.5rem), var(--color-rose) 0); }
+.card-side { display: none; }
+@media (width >= 64rem) {
+  .card-side {
+    display: block; position: absolute; right: 1.25rem; bottom: 2rem; writing-mode: vertical-rl; transform: rotate(180deg);
+    color: var(--color-mute); font-family: var(--font-mono); font-size: 0.75rem; line-height: 1; letter-spacing: 0.12em; text-transform: uppercase;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card-tilt { transform: perspective(150rem) rotateX(var(--lean-x, 0deg)) rotateY(var(--lean-y, 0deg)); transition: transform 500ms var(--ease-settle); }
+}
+
+/* ── Certificates: cards on the inside of a turning circle, seen from near its middle ── */
+/* Each card's place is set in certifications.tsx. The middle card is shown at its real size, and nearer ones look larger. */
+.certs {
+  --card: 56vw; --pad: 0.625rem;
+  --tall: calc((var(--card) - var(--pad) * 2) * 0.75 + 13rem); /* the picture, and the text around it */
+  --radius: calc(var(--card) * 2.86); /* leaves a small gap between cards that are 24 degrees apart */
+  --eye: calc(var(--radius) * 1.4);
+  position: relative; height: calc(var(--tall) * 1.52); overflow: hidden;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+@media (width >= 48rem) { .certs { --card: 25vw; } }
+@media (width >= 64rem) { .certs { --card: 17vw; } }
+.cert { position: absolute; left: calc(50% - var(--card) / 2); top: calc(50% - var(--tall) / 2); width: var(--card); }
+.cert-card {
+  display: flex; flex-direction: column; width: 100%; height: var(--tall); padding: calc(var(--pad) - 1px); text-align: left;
+  transition: transform 500ms var(--ease-settle), opacity 500ms var(--ease-settle);
+}
+.cert-card .card-number { flex: none; height: 2.5rem; padding: 0 0.375rem 0.375rem; font-size: 1.25rem; }
+.cert-text { flex: 1; display: flex; flex-direction: column; gap: 0.375rem; padding: 0.75rem 0.375rem 0; }
+.card-foot {
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem; border-top: 1px solid var(--color-line);
+  font-family: var(--font-mono); font-size: 0.75rem; line-height: 1rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.certs[data-hold="true"] .cert-card { opacity: 0.35; }
+.certs .cert:focus-within { z-index: 2 !important; } /* above the place set by script */
+.cert-card:focus-visible::after { opacity: 1; }
+.certs .cert-card:focus-visible { opacity: 1; transform: scale(var(--grow, 1)); }
+@media (hover: hover) {
+  .certs .cert:hover { z-index: 3 !important; }
+  .certs .cert-card:hover { opacity: 1; transform: scale(var(--grow, 1)); }
+}
+
+/* The large view: a shade, the panel, and a copy of the picture that flies between the card and the panel. */
+.cert-view { overflow: visible; max-height: none; background: transparent; }
+.cert-view::backdrop { background: transparent; }
+.cert-shade { position: fixed; inset: 0; background: rgb(5 4 6 / 0.9); }
+.cert-fly { position: fixed; max-width: none; object-fit: contain; pointer-events: none; will-change: transform; }
+
+/* ── Joins: how each section takes over from the one above, driven by <SectionJoin> ── */
+/* The dome and the steps are pieces in the shade of the section above, which shrink upwards out of the way. */
+.join { display: none; position: absolute; z-index: 2; inset: 0 0 auto; pointer-events: none; }
+[data-joining] > .join { display: flex; }
+.join-dome { height: 32vh; transform-origin: 50% 0; background: radial-gradient(50% 100% at 50% 100%, transparent 99.6%, var(--above) 100%); }
+.join-steps { height: 42vh; }
+.join-steps > span { flex: 1; margin-left: -1px; background: var(--above); transform-origin: 50% 0; }
+/* Seen through the circle: the section's own shade on its content, and the one above around it. */
+.sections > [data-joining="circle"] { background: var(--above); }
+[data-joining="circle"] > .join-body { background: var(--own); }
+.sections > [data-joining="lift"] { overflow: hidden; }
+.join-steps > span:first-child { margin-left: 0; }
+.join-lift { height: 5rem; background: linear-gradient(rgb(0 0 0 / 0.6), transparent); }
+
+/* ── Entrances: they play once, driven by <Reveal> ── */
 [data-reveal] > * { transition: transform 900ms var(--delay, 0ms) var(--ease-settle), opacity 900ms var(--delay, 0ms) var(--ease-settle); }
 [data-reveal="rise"][data-state="wait"] > * { opacity: 0; transform: translateY(4rem); }
 [data-reveal="heading"] { overflow: hidden; padding-block: 0.25rem 0.5rem; margin-block: -0.25rem -0.5rem; }
 [data-reveal="heading"][data-state="wait"] > * { transform: translateY(115%); }
-[data-reveal="uncover"] { position: relative; overflow: hidden; }
-[data-reveal="uncover"]::after {
+/* Each section has its own entrance. All of them turn or move away from the edges of the screen, so nothing sticks out sideways. */
+[data-reveal="stand"] > * { transform-origin: 50% 100%; transition-duration: 1300ms; }
+@media (hover: hover) { [data-reveal="stand"] > .card-tilt:hover { transition-duration: 700ms; } } /* its lean towards the mouse is quicker */
+[data-reveal="stand"][data-state="wait"] > * { opacity: 0; transform: perspective(75rem) rotateX(38deg) scale(0.94); }
+[data-reveal="from-left"] > *, [data-reveal="from-right"] > * { transition-duration: 1100ms; }
+[data-reveal="from-left"][data-state="wait"] > * { opacity: 0; transform-origin: 0 50%; transform: translateX(-1.25rem) perspective(75rem) rotateY(42deg); }
+[data-reveal="from-right"][data-state="wait"] > * { opacity: 0; transform-origin: 100% 50%; transform: translateX(1.25rem) perspective(75rem) rotateY(-42deg); }
+[data-reveal="slide"][data-state="wait"] > * { opacity: 0; transform: translateX(1.25rem); }
+[data-reveal="grow"][data-state="wait"] > * { opacity: 0; transform: scale(0.8); }
+[data-reveal="flip"] > * { transform-origin: 50% 0; }
+[data-reveal="flip"][data-state="wait"] > * { opacity: 0; transform: perspective(40rem) rotateX(-80deg); }
+[data-reveal="glide"] > * { transition-duration: 1300ms; }
+[data-reveal="glide"][data-state="wait"] > * { opacity: 0; transform: translateY(7rem) scale(0.95); }
+[data-reveal^="uncover"] { position: relative; overflow: hidden; }
+[data-reveal^="uncover"]::after {
   content: ""; position: absolute; inset: 0; z-index: 1; background: var(--color-crimson); pointer-events: none;
   transform: scaleY(0); transform-origin: top; transition: transform 1000ms calc(var(--delay, 0ms) + 150ms) var(--ease-settle);
 }
-[data-reveal="uncover"][data-state="wait"]::after { transform: none; transition: none; }
-[data-reveal="uncover"][data-state="wait"] > * { transform: scale(1.12); }
+[data-reveal="uncover-side"]::after { transform: scaleX(0); transform-origin: 100% 50%; }
+[data-reveal^="uncover"][data-state="wait"]::after { transform: none; transition: none; }
+[data-reveal^="uncover"][data-state="wait"] > * { transform: scale(1.12); }
 
 @supports (overflow: clip) {
-  .hero, .hero-name-half, [data-reveal="heading"], [data-reveal="uncover"] { overflow: clip; }
+  .hero, .hero-name-half, [data-reveal="heading"], [data-reveal^="uncover"], .sections > [data-joining="lift"] { overflow: clip; }
+  .certs { overflow: clip visible; } /* a grown card and its glow may reach past the top and bottom */
 }
+
+/* ── Theme button: both accents on one disc, the colour in use on the left ── */
+.theme-disc { width: 1.25rem; height: 1.25rem; border-radius: 50%; background: linear-gradient(90deg, #d11f42 50%, #4aeec0 50%); transition: transform 500ms var(--ease-settle); }
+[data-theme="teal"] .theme-disc { transform: rotate(180deg); }
+/* The circle that spreads is animated in theme-button.tsx; the browser's own cross-fade would dim it. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 @keyframes settle { from { opacity: 0; } to { opacity: 1; } }
 .settle { animation: settle 500ms var(--ease-settle) both; }
@@ -250,4 +386,5 @@ dialog::backdrop { background: rgb(5 4 6 / 0.9); }
   .hero-letter, .hero-roll, .hero-ember, .hero-silk, .hero-horizon::before, .hero-portrait img, .ribbon-track, .settle { animation: none; }
   [data-reveal] > *, [data-reveal]::after { transition: none; }
   .btn:active { transform: none; }
+  .cert-card, .theme-disc { transition: none; }
 }

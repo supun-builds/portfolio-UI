@@ -20,13 +20,18 @@ export interface ResearchItem {
   featured: boolean;
   order: number;
 }
+export interface Certification {
+  id: string; name: string; description: string; imageUrl: string;
+  /** "YYYY-MM-DD", or null when the admin left it empty. */
+  issuedDate: string | null;
+}
 export interface Profile {
   fullName: string; headline: string; bio: string; avatarUrl: string | null; cvUrl: string | null;
   githubUrl: string; linkedinUrl: string;
   researchSubtitle?: string; researchGateUrl?: string; mediumUrl?: string;
   connectText: string; email: string; phone: string; location: string; openToWork: boolean;
 }
-export interface Portfolio { profile: Profile; projects: Project[]; technologies: Tech[]; research: ResearchItem[] }
+export interface Portfolio { profile: Profile; projects: Project[]; technologies: Tech[]; research: ResearchItem[]; certifications: Certification[] }
 
 const EMPTY: Portfolio = {
   profile: {
@@ -48,6 +53,7 @@ const EMPTY: Portfolio = {
   },
   projects: [],
   technologies: [],
+  certifications: [],
   research: [
     {
       id: "default-thesis",
@@ -126,6 +132,7 @@ export async function getPortfolio(): Promise<Portfolio> {
               })),
             }))
           : EMPTY.research,
+      certifications: (data.certifications ?? []).map((c) => ({ ...c, imageUrl: normalizeUrl(c.imageUrl) ?? c.imageUrl })),
     };
   } catch {
     return EMPTY;

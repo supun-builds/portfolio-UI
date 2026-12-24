@@ -4,7 +4,7 @@ import { useState } from "react";
 import { API_URL } from "@/lib/api";
 
 const input =
-  "mt-2 block min-h-11 w-full border border-mute/60 bg-night px-3 py-2 text-base text-cream placeholder:text-mute transition-colors duration-300 ease-settle hover:border-cream aria-invalid:border-rose";
+  "mt-2 block min-h-11 w-full rounded-lg border border-mute/60 bg-night px-3 py-2 text-base text-cream placeholder:text-mute transition-colors duration-300 ease-settle hover:border-cream aria-invalid:border-error";
 
 type Errors = Partial<Record<"name" | "email" | "message", string>>;
 
@@ -17,7 +17,7 @@ function validate(d: Record<string, string>): Errors {
 }
 
 function FieldError({ id, text }: { id: string; text?: string }) {
-  return text ? <span id={id} className="title-4 mt-1 block text-rose">{text}</span> : null;
+  return text ? <span id={id} className="title-4 mt-1 block text-error">{text}</span> : null;
 }
 
 export function ContactForm() {
@@ -59,8 +59,8 @@ export function ContactForm() {
 
   if (state === "sent") {
     return (
-      <div role="status" className="border border-line bg-panel p-6 md:p-8">
-        <p className="heading-5">Message sent</p>
+      <div role="status" className="card card-frame p-6 md:p-8">
+        <p className="card-title">Message sent</p>
         <p className="body-3 mt-2 text-mute">Thanks for writing. I&apos;ll reply to {sentTo}.</p>
         <button type="button" onClick={() => setState("idle")} className="btn btn-secondary mt-6">Send another message</button>
       </div>
@@ -77,7 +77,7 @@ export function ContactForm() {
   });
 
   return (
-    <form onSubmit={submit} noValidate className="relative space-y-6 border border-line bg-panel p-5 sm:p-6 md:p-8">
+    <form onSubmit={submit} noValidate className="card card-frame space-y-6 p-5 sm:p-6 md:p-8">
       <div className="grid gap-6 sm:grid-cols-2">
         <label className="title-4 block">
           Name
@@ -102,7 +102,7 @@ export function ContactForm() {
       {/* Honeypot: hidden from people, bots fill it in */}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
 
-      {error && <p role="alert" className="title-4 border border-rose px-3 py-2 text-rose">{error}</p>}
+      {error && <p role="alert" className="title-4 rounded-lg border border-error px-3 py-2 text-error">{error}</p>}
 
       <button type="submit" disabled={state === "sending"} className="btn btn-primary">
         {state === "sending" ? "Sending message" : "Send message"}

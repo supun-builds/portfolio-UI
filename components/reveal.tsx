@@ -5,8 +5,12 @@ import { useEffect, useRef } from "react";
 interface RevealProps {
   children: React.ReactNode;
   className?: string;
-  /** rise: lifts and fades in. heading: slides up out of a clipped line. uncover: a crimson panel draws back. */
-  variant?: "rise" | "heading" | "uncover";
+  /**
+   * rise: lifts and fades in. heading: slides up out of a clipped line. uncover: a crimson panel draws back (uncover-side: sideways).
+   * stand: tips up from lying on its back. from-left, from-right: swings in like a door. slide: comes in from the right.
+   * grow: grows into place. flip: folds down into view. glide: a long, slow rise.
+   */
+  variant?: "rise" | "heading" | "uncover" | "uncover-side" | "stand" | "from-left" | "from-right" | "slide" | "grow" | "flip" | "glide";
   /** Position in a group. Later items start slightly after earlier ones. */
   order?: number;
 }

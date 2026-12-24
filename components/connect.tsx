@@ -1,6 +1,7 @@
 import type { Profile } from "@/lib/api";
 import { ContactForm } from "./contact-form";
 import { Reveal } from "./reveal";
+import { SectionJoin } from "./section-join";
 import { Accent } from "./section-title";
 
 export function Connect({ profile }: { profile: Profile }) {
@@ -15,6 +16,7 @@ export function Connect({ profile }: { profile: Profile }) {
 
   return (
     <section id="connect">
+      <SectionJoin kind="lift" />
       <div className="shell grid items-start section-space gap-10 lg:grid-cols-[1fr_1.35fr] lg:gap-16">
         <div>
           <Reveal variant="heading"><h2 className="heading-3 md:heading-2 lg:heading-1">Let&apos;s <Accent>connect</Accent></h2></Reveal>
@@ -33,7 +35,7 @@ export function Connect({ profile }: { profile: Profile }) {
             </dl>
           )}
         </div>
-        <Reveal order={1}><ContactForm /></Reveal>
+        <Reveal variant="glide" order={1}><ContactForm /></Reveal>
       </div>
     </section>
   );

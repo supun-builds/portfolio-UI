@@ -24,7 +24,7 @@ export function Gallery({ images, title, layout = "single" }: { images: Shot[]; 
       type="button"
       onClick={() => enlarge(i)}
       aria-label={`Enlarge screen ${i + 1} of ${title}`}
-      className="group relative block aspect-[4/3] w-full overflow-hidden bg-raise"
+      className="group relative block aspect-[4/3] w-full overflow-hidden rounded-xl bg-raise focus-visible:-outline-offset-2"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -34,14 +34,14 @@ export function Gallery({ images, title, layout = "single" }: { images: Shot[]; 
         loading="lazy"
         className="settle size-full object-contain transition-transform duration-500 ease-settle group-hover/card:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
       />
-      <span className={cn("absolute right-3 bg-crimson p-2 text-white opacity-0 transition-opacity duration-300 ease-settle group-hover:opacity-100 group-focus-visible:opacity-100", layout === "single" ? "top-3" : "bottom-3")}>
+      <span className={cn("absolute right-3 rounded-lg bg-crimson p-2 text-on-accent opacity-0 transition-opacity duration-300 ease-settle group-hover:opacity-100 group-focus-visible:opacity-100", layout === "single" ? "top-3" : "bottom-3")}>
         <MaximizeIcon />
       </span>
     </button>
   );
 
   const arrow = "btn w-11 px-0 text-xl hover:bg-raise";
-  const control = "btn w-11 px-0 text-cream hover:bg-crimson focus-visible:-outline-offset-2";
+  const control = "btn w-11 px-0 text-cream hover:bg-crimson hover:text-on-accent focus-visible:-outline-offset-2";
 
   return (
     <div>
@@ -56,7 +56,7 @@ export function Gallery({ images, title, layout = "single" }: { images: Shot[]; 
                   type="button"
                   onClick={() => setActive(i)}
                   aria-label={`Show screen ${i + 1} of ${title}`}
-                  className="relative aspect-[4/3] min-h-0 overflow-hidden border border-line bg-raise transition-colors duration-300 ease-settle hover:border-rose lg:aspect-auto lg:flex-1"
+                  className="relative aspect-[4/3] min-h-0 overflow-hidden rounded-xl border border-line bg-raise transition-colors duration-300 ease-settle hover:border-rose lg:aspect-auto lg:flex-1"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={img.url} alt="" loading="lazy" className="absolute inset-0 size-full object-contain p-2" />
@@ -69,7 +69,7 @@ export function Gallery({ images, title, layout = "single" }: { images: Shot[]; 
         <div className="relative">
           <Reveal variant="uncover">{frame(active)}</Reveal>
           {many && (
-            <div role="group" aria-label={`${title} screens`} className="absolute right-3 bottom-3 z-[2] flex items-center bg-night/90">
+            <div role="group" aria-label={`${title} screens`} className="absolute right-3 bottom-3 z-[2] flex items-center rounded-xl bg-night/90">
               <button type="button" onClick={() => step(-1)} aria-label={`Previous screen of ${title}`} className={control}><ChevronLeftIcon /></button>
               <p aria-live="polite" className="min-w-10 text-center font-mono text-xs text-cream">
                 <span className="sr-only">Screen </span>{active + 1} / {images.length}
@@ -89,7 +89,7 @@ export function Gallery({ images, title, layout = "single" }: { images: Shot[]; 
           if (e.key === "ArrowLeft") step(-1);
           if (e.key === "ArrowRight") step(1);
         }}
-        className="m-auto w-[min(72rem,calc(100vw-2rem))] max-w-none border border-line bg-panel text-cream"
+        className="m-auto w-[min(72rem,calc(100vw-2rem))] max-w-none overflow-hidden card-frame text-cream"
       >
         <div className="flex items-center justify-between gap-4 p-2 pl-4">
           <p className="title-4 min-w-0 truncate">{title}, {active + 1} of {images.length}</p>
