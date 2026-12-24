@@ -19,7 +19,10 @@ function NameHalf({ text, from }: { text: string; from: number }) {
     <span className="hero-name-half">
       {[...text].map((c, i) => (
         <span key={i} className="hero-letter" style={{ "--i": from + i } as CSSProperties}>
-          <span className="hero-roll" data-letter={c}>{c === " " ? "\u00a0" : c}</span>
+          <span className="hero-roll">
+            {/* Cream, crimson, cream, so the loop ends exactly where it began. */}
+            {[0, 1, 2].map((k) => <span key={k} className="hero-block" data-letter={c}>{c === " " ? "\u00a0" : c}</span>)}
+          </span>
         </span>
       ))}
     </span>

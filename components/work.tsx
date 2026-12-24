@@ -51,8 +51,8 @@ function ProjectCard({ p, lead = false }: { p: Project; lead?: boolean }) {
 
 export function Work({ projects }: { projects: Project[] }) {
   return (
-    <section id="work" className="border-t border-line">
-      <div className="shell py-16 md:py-24">
+    <section id="work">
+      <div className="shell section-space">
         <SectionTitle title="Selected" accent="work" />
         {projects.length ? (
           // items-start keeps each card at its own height, so opening one never stretches its neighbour.

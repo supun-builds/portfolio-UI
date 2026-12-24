@@ -4,6 +4,7 @@ import { Hero } from "@/components/hero";
 import { ArrowUpIcon } from "@/components/icons";
 import { Nav } from "@/components/nav";
 import { Research } from "@/components/research";
+import { Ribbons } from "@/components/ribbons";
 import { Tools } from "@/components/tools";
 import { Work } from "@/components/work";
 
@@ -21,10 +22,11 @@ export default async function Home() {
     <>
       <a href="#work" className="btn btn-primary sr-only z-50 focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-4 focus:py-2">Skip to projects</a>
       <Nav name={name} links={links} />
-      <main>
+      <main className={technologies.length ? "has-ribbons" : undefined}>
         <Hero profile={profile} projects={projects} />
         {/* Opaque and above the hero, so it slides over it while the hero lags behind. */}
-        <div className="relative z-10 bg-night">
+        <div className="sections">
+          <Ribbons words={technologies.map((t) => t.name)} />
           <Work projects={projects} />
           <Research research={research} profile={profile} />
           <Tools technologies={technologies} projects={projects} />

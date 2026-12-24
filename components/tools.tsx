@@ -6,8 +6,8 @@ import { SectionTitle } from "./section-title";
 export function Tools({ technologies, projects }: { technologies: Tech[]; projects: Project[] }) {
   if (!technologies.length) return null;
   return (
-    <section id="tools" className="border-t border-line">
-      <div className="shell py-16 md:py-24">
+    <section id="tools">
+      <div className="shell section-space">
         <SectionTitle title="Tools I" accent="build with">The languages, frameworks and services I reach for most.</SectionTitle>
         {/* Cards grow, so the last row always fills the width. */}
         <ul className="flex flex-wrap gap-3 md:gap-4">
