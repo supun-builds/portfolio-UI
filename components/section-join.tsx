@@ -23,10 +23,10 @@ function pose(kind: Join, el: HTMLElement, body: HTMLElement, t: number, left: n
   if (kind === "dome") el.style.transform = `scaleY(${(1 - t).toFixed(4)})`;
   else if (kind === "steps") {
     Array.from(el.children).forEach((step, i) => {
-      (step as HTMLElement).style.transform = `scaleY(${(1 - clamp(t * 1.8 - i * 0.16)).toFixed(4)})`;
+      (step as HTMLElement).style.transform = `scaleY(${(1 - clamp(t * 2.3 - i * 0.2)).toFixed(4)})`;
     });
   // Just large enough at the end to reach the corners of the part on the screen.
-  } else if (kind === "circle") body.style.clipPath = `circle(${(t * 68).toFixed(2)}vmax at 50% 14vh)`;
+  } else if (kind === "circle") el.style.clipPath = body.style.clipPath = `circle(${(t * 68).toFixed(2)}vmax at 50% 14vh)`;
   else body.style.transform = `translateY(${(-left * HOLD).toFixed(1)}px)`;
 }
 

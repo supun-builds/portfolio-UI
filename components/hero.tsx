@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { Profile, Project } from "@/lib/api";
 import { fitName } from "@/lib/fit-name";
 import { splitTitle } from "@/lib/text";
+import { CubeStop } from "./cube";
 import { HeroMotion } from "./hero-motion";
 import { HeroSilk } from "./hero-silk";
 import { DownloadIcon, ExternalIcon, GithubIcon, LinkedinIcon } from "./icons";
@@ -74,6 +75,9 @@ export function Hero({ profile, projects }: { profile: Profile; projects: Projec
           </div>
 
           <div className="hero-layer hero-copy" style={{ "--share": 0.42 } as CSSProperties}>
+            {/* On phones the cube starts beside the portrait and passes the text on its right. */}
+            <CubeStop className="absolute -top-14 -right-2 h-10 w-10 lg:hidden" />
+            <CubeStop way="straight" className="absolute inset-y-0 -right-2 w-10 lg:hidden" />
             <div className="lg:max-w-[calc(var(--stage)*0.27)]">
               {profile.openToWork && (
                 <p className="flex items-center gap-2 font-mono text-xs text-gold">
@@ -81,7 +85,7 @@ export function Hero({ profile, projects }: { profile: Profile; projects: Projec
                 </p>
               )}
               <p className="heading-3 mt-4">{words.join(" ")} {last && <Accent>{last}</Accent>}</p>
-              <p className="body-3 mt-4 max-w-[52ch] text-mute">{bio}</p>
+              <p className="body-3 mt-4 max-w-[52ch] text-mute max-sm:pr-14">{bio}</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <a href="#work" className="btn btn-primary">View projects</a>
                 {profile.cvUrl && (
@@ -89,7 +93,10 @@ export function Hero({ profile, projects }: { profile: Profile; projects: Projec
                 )}
               </div>
             </div>
-            <div className="flex items-center gap-4 lg:flex-col lg:items-end">
+            <div className="relative flex items-center gap-4 lg:flex-col lg:items-end">
+              {/* On computers it starts above this box, and passes it on the left. */}
+              <CubeStop className="-ml-16 hidden h-40 w-36 self-start lg:block" />
+              <CubeStop way="straight" className="absolute top-[7.25rem] right-full bottom-0 hidden w-42 lg:block" />
               {live && (
                 <>
                   <p className="font-mono text-xs text-mute lg:hidden">
