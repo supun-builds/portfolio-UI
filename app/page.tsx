@@ -1,6 +1,7 @@
 import { getPortfolio } from "@/lib/api";
 import { Certifications } from "@/components/certifications";
 import { Connect } from "@/components/connect";
+import { Cube } from "@/components/cube";
 import { Hero } from "@/components/hero";
 import { ArrowUpIcon } from "@/components/icons";
 import { Nav } from "@/components/nav";
@@ -28,6 +29,7 @@ export default async function Home() {
         <Hero profile={profile} projects={projects} />
         {/* Opaque and above the hero, so it slides over it while the hero lags behind. */}
         <div className="sections">
+          <Cube />
           <Ribbons words={technologies.map((t) => t.name)} />
           <Work projects={projects} />
           <Research research={research} profile={profile} />

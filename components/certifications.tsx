@@ -6,6 +6,7 @@ import type { Certification } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { CardNumber } from "./card";
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, ExternalIcon, PauseIcon, PlayIcon, XIcon } from "./icons";
+import { CubeStop } from "./cube";
 import { Reveal } from "./reveal";
 import { SectionJoin } from "./section-join";
 import { SectionTitle } from "./section-title";
@@ -325,7 +326,8 @@ export function Certifications({ certifications }: { certifications: Certificati
             })}
           </ul>
         </Reveal>
-        <div role="group" aria-label="Turn the certificates" className="mt-6 flex justify-center gap-1">
+        <div role="group" aria-label="Turn the certificates" className="relative mt-6 flex justify-center gap-1">
+          <CubeStop className="absolute top-0 right-3 h-11 w-10 lg:right-auto lg:left-1/4" />
           <button type="button" onClick={() => turn(-1)} aria-label="Previous certificate" className={control}><ChevronLeftIcon /></button>
           <button
             type="button"

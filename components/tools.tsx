@@ -29,7 +29,7 @@ export function Tools({ technologies, projects }: { technologies: Tech[]; projec
                     </span>
                     <div className="min-w-0">
                       <h3 className="card-title text-2xl break-words">{t.name}</h3>
-                      {used.length > 0 && <p className="mt-1 text-xs text-pretty text-mute">Used in {used.join(", ")}</p>}
+                      {used.length > 0 && <p className="mt-1 text-xs text-pretty break-words text-mute">Used in {used.join(", ")}</p>}
                     </div>
                   </div>
                 </Reveal>

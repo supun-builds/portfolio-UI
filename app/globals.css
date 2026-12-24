@@ -72,6 +72,10 @@
 .sections > section { --own: var(--color-night); --above: var(--color-wine); position: relative; }
 .sections > section:nth-of-type(even) { --own: var(--color-wine); --above: var(--color-night); background: var(--own); }
 .sections > section:first-of-type { padding-top: var(--over); }
+/* Soft light at two edges of the first section, clear of its joins. */
+#work { background: radial-gradient(24rem 20rem at 100% 14rem, rgb(var(--glow) / 0.3), transparent), radial-gradient(26rem 22rem at 0 calc(100% - 26rem), rgb(var(--glow) / 0.34), transparent); }
+/* From back to front: the shades of the sections, the cube (1), their content (2), the ribbons (3). */
+.sections > section > :not(.join, dialog) { position: relative; z-index: 2; }
 
 /* The ribbons lie across the join of the hero and the first section. --over is how far they reach into each of the two. */
 :root { --over: 0rem; }
@@ -224,7 +228,7 @@ section[id] { scroll-margin-top: 4rem; }
 /* ── Crossing ribbons between the hero and the work ── */
 /* The bands sit a little apart, so the names on the back one can be read along most of its length. */
 .ribbons {
-  position: absolute; z-index: 1; inset-inline: 0; top: 0; transform: translateY(-50%);
+  position: absolute; z-index: 3; inset-inline: 0; top: 0; transform: translateY(-50%);
   display: grid; align-items: center; overflow: hidden; padding-block: var(--reach);
 }
 /* Wider than the screen, so the slanted ends stay out of sight. */
@@ -268,6 +272,17 @@ section[id] { scroll-margin-top: 4rem; }
 }
 .card::after { inset: -1px; opacity: 0; border: 1px solid var(--color-rose); box-shadow: 0 0 2.5rem rgb(var(--glow) / 0.35); }
 @media (hover: hover) { .card:hover::before { opacity: 1; } .card:hover::after { opacity: 1; } }
+/* The big project: its edge always shines, and its picture melts into the card. */
+.card-lit::after { opacity: 0.85; }
+.card-cover { border-radius: calc(1.5rem - 1px) calc(1.5rem - 1px) 0 0; }
+@media (width >= 80rem) { .card-cover { border-radius: calc(1.5rem - 1px) 0 0 calc(1.5rem - 1px); mask-image: linear-gradient(90deg, #000 86%, transparent); } }
+/* The arrow on a small project. Its invisible ::before covers the whole card, so a click anywhere opens it. */
+.card-open { border: 1px solid var(--color-rose); font-size: 1.125rem; }
+.card-open:active { transform: none; } /* or the cover would shrink with it during a click */
+.card-open::before { content: ""; position: absolute; inset: 0; border-radius: 1.5rem; }
+.card-open:focus-visible { outline: none; }
+.card-open:focus-visible::before { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+@media (hover: hover) { .card:hover .card-open { background: var(--color-crimson); color: var(--color-on-accent); } }
 .card-number { display: flex; align-items: center; gap: 1rem; font-family: var(--font-accent); font-size: 1.5rem; line-height: 1; font-weight: 600; font-style: italic; font-variant-numeric: lining-nums; }
 .card-number::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--color-line) calc(100% - 2.5rem), var(--color-rose) 0); }
 .card-side { display: none; }
@@ -326,12 +341,52 @@ section[id] { scroll-margin-top: 4rem; }
 .join-dome { height: 32vh; transform-origin: 50% 0; background: radial-gradient(50% 100% at 50% 100%, transparent 99.6%, var(--above) 100%); }
 .join-steps { height: 42vh; }
 .join-steps > span { flex: 1; margin-left: -1px; background: var(--above); transform-origin: 50% 0; }
-/* Seen through the circle: the section's own shade on its content, and the one above around it. */
+/* Seen through the circle: the section's own shade, behind the cube, and the one above around it. */
 .sections > [data-joining="circle"] { background: var(--above); }
-[data-joining="circle"] > .join-body { background: var(--own); }
+.join-circle { bottom: 0; z-index: 0; background: var(--own); }
 .sections > [data-joining="lift"] { overflow: hidden; }
 .join-steps > span:first-child { margin-left: 0; }
 .join-lift { height: 5rem; background: linear-gradient(rgb(0 0 0 / 0.6), transparent); }
+
+/* ── The cube that rolls down the page. Its place and its light are set in cube.tsx ── */
+.cube {
+  --cube: 2.5rem; position: fixed; z-index: 1; left: 0; top: 0; width: var(--cube); height: var(--cube);
+  perspective: 60rem; pointer-events: none; visibility: hidden; opacity: 0; transition: opacity 900ms 700ms var(--ease-settle);
+}
+.cube[data-on="true"] { visibility: visible; opacity: 1; }
+@media (width >= 48rem) { .cube { --cube: 4rem; } }
+@media (width >= 64rem) { .cube { --cube: 6rem; } }
+.cube-body { position: absolute; inset: 0; transform-style: preserve-3d; }
+/* Dark glass with neon edges and rows of numbers. Pink light comes from the left and the floor, blue from the right. */
+.cube-side {
+  --up: 0; --right: 0; --level: 1; --down: 180deg; --left: 270deg; --ink: 255 62 190;
+  position: absolute; inset: 0; border-radius: 7%; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border: 1.5px solid rgb(var(--ink)); box-shadow: 0 0 0.6rem rgb(var(--ink) / 0.75), inset 0 0 0.7rem rgb(var(--ink) / 0.6);
+  background:
+    linear-gradient(var(--down), transparent 48%, rgb(255 20 160 / calc(var(--level) * (1 - var(--right) * 0.45))) 108%),
+    linear-gradient(var(--left), transparent 45%, rgb(255 20 160 / calc(0.9 - var(--right) * 0.75))),
+    linear-gradient(calc(var(--left) + 180deg), transparent 35%, rgb(0 140 255 / calc(var(--right) * 0.85 + var(--up) * 0.35))),
+    #05071a;
+}
+/* Two layers of the same grid: most numbers are faint, and a few shine. */
+.cube-side::before, .cube-side::after {
+  position: absolute; inset: 0; display: grid; place-content: center; white-space: pre; text-align: center;
+  font: 700 calc(var(--cube) * 0.125) / 1.4 var(--font-mono); letter-spacing: 0.12em;
+}
+.cube-side::before { content: "1 0 1 1\A 1 0 1 1\A   1   1\A 1 1 1 0\A 1 0 0 1"; color: rgb(var(--ink) / 0.55); }
+.cube-side::after { content: "       \A       \A 0   0  \A       \A       "; color: #fff; text-shadow: 0 0 0.3em rgb(var(--ink)), 0 0 0.6em rgb(var(--ink)); }
+.cube-side:nth-child(even)::before { content: "1 1 1  \A 1 0 1 1\A 1   1 1\A   1 0 1\A 1 1 1 1"; }
+.cube-side:nth-child(even)::after { content: "      1\A       \A   0    \A 0      \A       "; }
+/* The glow around it, and its colours reflected on the floor. */
+.cube-floor {
+  position: absolute; inset: -20% -90% -110%; opacity: 0;
+  background:
+    radial-gradient(9% 26% at 33% 62%, rgb(255 20 160 / 0.6), transparent),
+    radial-gradient(7% 30% at 50% 68%, rgb(0 160 255 / 0.65), transparent),
+    radial-gradient(9% 26% at 67% 62%, rgb(255 20 160 / 0.5), transparent),
+    radial-gradient(50% 42% at 50% 42%, rgb(150 40 220 / 0.3), transparent);
+}
+.cube-trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; stroke: var(--color-rose); stroke-width: 2; stroke-dasharray: 7 7; }
 
 /* ── Entrances: they play once, driven by <Reveal> ── */
 [data-reveal] > * { transition: transform 900ms var(--delay, 0ms) var(--ease-settle), opacity 900ms var(--delay, 0ms) var(--ease-settle); }
