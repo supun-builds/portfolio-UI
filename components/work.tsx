@@ -1,6 +1,5 @@
 import type { Project } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { leadFirst } from "@/lib/projects";
 import { parseDescription, splitTitle } from "@/lib/text";
 import { Gallery } from "./gallery";
 import { ExternalIcon, GithubIcon } from "./icons";
@@ -55,9 +54,10 @@ export function Work({ projects }: { projects: Project[] }) {
       <div className="shell section-space">
         <SectionTitle title="Selected" accent="work" />
         {projects.length ? (
+          // The API sends them in the order set in the admin, and the first gets the big card.
           // items-start keeps each card at its own height, so opening one never stretches its neighbour.
           <div className="grid items-start gap-6 md:grid-cols-2">
-            {leadFirst(projects).map((p, i) => (
+            {projects.map((p, i) => (
               <Reveal key={p.id} order={i && (i - 1) % 2} className={cn("min-w-0", i === 0 && "md:col-span-2")}>
                 <ProjectCard p={p} lead={i === 0} />
               </Reveal>
