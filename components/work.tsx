@@ -61,7 +61,7 @@ export function Work({ projects }: { projects: Project[] }) {
           // items-start keeps each card at its own height, so opening one never stretches its neighbour.
           <div className="grid items-start gap-6 md:grid-cols-2">
             {projects.map((p, i) => (
-              <Reveal key={p.id} order={i && (i - 1) % 2} className={cn("min-w-0", i === 0 && "md:col-span-2")}>
+              <Reveal key={p.id} variant={i === 0 ? "stand" : i % 2 ? "from-left" : "from-right"} order={i && (i - 1) % 2} className={cn("min-w-0", i === 0 && "md:col-span-2")}>
                 <ProjectCard p={p} n={i + 1} lead={i === 0} />
               </Reveal>
             ))}

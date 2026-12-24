@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 import { CardNumber } from "./card";
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, ExternalIcon, PauseIcon, PlayIcon, XIcon } from "./icons";
 import { Reveal } from "./reveal";
+import { SectionJoin } from "./section-join";
 import { SectionTitle } from "./section-title";
 
 /** Degrees between two cards. The circle's radius in globals.css is set to match. */
@@ -16,6 +17,8 @@ const EDGE = 76;
 /** Enough cards to fill the curve from edge to edge; a shorter list is repeated. */
 const MIN_CARDS = Math.ceil((EDGE * 2) / STEP) + 1;
 const DEGREES_PER_SECOND = 5;
+/** The first time it is seen, the circle spins in this fast and slows down to its normal speed. */
+const SPIN_IN = 130;
 /** How long the circle waits after the arrows are used before it drifts on. */
 const REST_MS = 4000;
 /** A touch that moves further than this turns the circle instead of opening a card. */
@@ -110,7 +113,7 @@ export function Certifications({ certifications }: { certifications: Certificati
   // Read and changed on every frame, so it stays out of React state.
   const ring = useRef({
     offset: 0, speed: 0, goal: null as number | null, rest: 0,
-    hover: false, focus: false, open: false, paused: false, reduced: false,
+    hover: false, focus: false, open: false, paused: false, reduced: false, spin: false,
     drag: null as null | { id: number; x: number; y: number; at: number; moved: boolean },
   });
 
@@ -141,7 +144,8 @@ export function Certifications({ certifications }: { certifications: Certificati
       } else if (!r.drag?.moved) {
         const still = r.hover || r.focus || r.open || r.paused || r.reduced || now < r.rest;
         const target = still ? 0 : DEGREES_PER_SECOND;
-        r.speed += (target - r.speed) * (1 - Math.exp(-4 * seconds));
+        if (still || r.speed < target * 1.2) r.spin = false;
+        r.speed += (target - r.speed) * (1 - Math.exp((r.spin ? -1.6 : -4) * seconds));
         if (still && Math.abs(r.speed) < 0.05) r.speed = 0;
         r.offset += r.speed * seconds;
       }
@@ -155,7 +159,15 @@ export function Certifications({ certifications }: { certifications: Certificati
       frame = requestAnimationFrame(tick);
     });
     io.observe(el);
-    return () => { io.disconnect(); cancelAnimationFrame(frame); };
+    const first = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      first.disconnect();
+      if (r.goal !== null || r.drag) return;
+      r.spin = true;
+      r.speed = SPIN_IN;
+    }, { threshold: 0.35 });
+    first.observe(el);
+    return () => { io.disconnect(); first.disconnect(); cancelAnimationFrame(frame); };
   }, [circle]);
 
   if (!count) return null;
@@ -238,11 +250,12 @@ export function Certifications({ certifications }: { certifications: Certificati
 
   return (
     <section id="certificates">
-      <div className="section-space">
+      <SectionJoin kind="circle" />
+      <div className="join-body section-space">
         <div className="shell">
           <SectionTitle title="My" accent="certificates">Open a card to see it in full.</SectionTitle>
         </div>
-        <Reveal>
+        <Reveal variant="grow">
           <ul
             ref={stage}
             className="certs"
@@ -254,6 +267,7 @@ export function Certifications({ certifications }: { certifications: Certificati
               const r = ring.current;
               r.goal = null;
               r.speed = 0;
+              r.spin = false;
               r.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp, moved: false };
             }}
             onPointerMove={(e) => {

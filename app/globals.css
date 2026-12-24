@@ -41,7 +41,8 @@
 
 /* Sections touch, and take turns between two shades, so no line or gap is needed to tell them apart. */
 .sections { position: relative; z-index: 10; background: var(--color-night); }
-.sections > section:nth-of-type(even) { background: var(--color-wine); }
+.sections > section { --own: var(--color-night); --above: var(--color-wine); position: relative; }
+.sections > section:nth-of-type(even) { --own: var(--color-wine); --above: var(--color-night); background: var(--own); }
 .sections > section:first-of-type { padding-top: var(--over); }
 
 /* The ribbons lie across the join of the hero and the first section. --over is how far they reach into each of the two. */
@@ -290,21 +291,49 @@ section[id] { scroll-margin-top: 4rem; }
 .cert-shade { position: fixed; inset: 0; background: rgb(5 4 6 / 0.9); }
 .cert-fly { position: fixed; max-width: none; object-fit: contain; pointer-events: none; will-change: transform; }
 
-/* ── Scroll transitions, driven by <Reveal> ── */
+/* ── Joins: how each section takes over from the one above, driven by <SectionJoin> ── */
+/* The dome and the steps are pieces in the shade of the section above, which shrink upwards out of the way. */
+.join { display: none; position: absolute; z-index: 2; inset: 0 0 auto; pointer-events: none; }
+[data-joining] > .join { display: flex; }
+.join-dome { height: 32vh; transform-origin: 50% 0; background: radial-gradient(50% 100% at 50% 100%, transparent 99.6%, var(--above) 100%); }
+.join-steps { height: 42vh; }
+.join-steps > span { flex: 1; margin-left: -1px; background: var(--above); transform-origin: 50% 0; }
+/* Seen through the circle: the section's own shade on its content, and the one above around it. */
+.sections > [data-joining="circle"] { background: var(--above); }
+[data-joining="circle"] > .join-body { background: var(--own); }
+.sections > [data-joining="lift"] { overflow: hidden; }
+.join-steps > span:first-child { margin-left: 0; }
+.join-lift { height: 5rem; background: linear-gradient(rgb(0 0 0 / 0.6), transparent); }
+
+/* ── Entrances: they play once, driven by <Reveal> ── */
 [data-reveal] > * { transition: transform 900ms var(--delay, 0ms) var(--ease-settle), opacity 900ms var(--delay, 0ms) var(--ease-settle); }
 [data-reveal="rise"][data-state="wait"] > * { opacity: 0; transform: translateY(4rem); }
 [data-reveal="heading"] { overflow: hidden; padding-block: 0.25rem 0.5rem; margin-block: -0.25rem -0.5rem; }
 [data-reveal="heading"][data-state="wait"] > * { transform: translateY(115%); }
-[data-reveal="uncover"] { position: relative; overflow: hidden; }
-[data-reveal="uncover"]::after {
+/* Each section has its own entrance. All of them turn or move away from the edges of the screen, so nothing sticks out sideways. */
+[data-reveal="stand"] > * { transform-origin: 50% 100%; transition-duration: 1300ms; }
+@media (hover: hover) { [data-reveal="stand"] > .card-tilt:hover { transition-duration: 700ms; } } /* its lean towards the mouse is quicker */
+[data-reveal="stand"][data-state="wait"] > * { opacity: 0; transform: perspective(75rem) rotateX(38deg) scale(0.94); }
+[data-reveal="from-left"] > *, [data-reveal="from-right"] > * { transition-duration: 1100ms; }
+[data-reveal="from-left"][data-state="wait"] > * { opacity: 0; transform-origin: 0 50%; transform: translateX(-1.25rem) perspective(75rem) rotateY(42deg); }
+[data-reveal="from-right"][data-state="wait"] > * { opacity: 0; transform-origin: 100% 50%; transform: translateX(1.25rem) perspective(75rem) rotateY(-42deg); }
+[data-reveal="slide"][data-state="wait"] > * { opacity: 0; transform: translateX(1.25rem); }
+[data-reveal="grow"][data-state="wait"] > * { opacity: 0; transform: scale(0.8); }
+[data-reveal="flip"] > * { transform-origin: 50% 0; }
+[data-reveal="flip"][data-state="wait"] > * { opacity: 0; transform: perspective(40rem) rotateX(-80deg); }
+[data-reveal="glide"] > * { transition-duration: 1300ms; }
+[data-reveal="glide"][data-state="wait"] > * { opacity: 0; transform: translateY(7rem) scale(0.95); }
+[data-reveal^="uncover"] { position: relative; overflow: hidden; }
+[data-reveal^="uncover"]::after {
   content: ""; position: absolute; inset: 0; z-index: 1; background: var(--color-crimson); pointer-events: none;
   transform: scaleY(0); transform-origin: top; transition: transform 1000ms calc(var(--delay, 0ms) + 150ms) var(--ease-settle);
 }
-[data-reveal="uncover"][data-state="wait"]::after { transform: none; transition: none; }
-[data-reveal="uncover"][data-state="wait"] > * { transform: scale(1.12); }
+[data-reveal="uncover-side"]::after { transform: scaleX(0); transform-origin: 100% 50%; }
+[data-reveal^="uncover"][data-state="wait"]::after { transform: none; transition: none; }
+[data-reveal^="uncover"][data-state="wait"] > * { transform: scale(1.12); }
 
 @supports (overflow: clip) {
-  .hero, .hero-name-half, [data-reveal="heading"], [data-reveal="uncover"] { overflow: clip; }
+  .hero, .hero-name-half, [data-reveal="heading"], [data-reveal^="uncover"], .sections > [data-joining="lift"] { overflow: clip; }
   .certs { overflow: clip visible; } /* a grown card and its glow may reach past the top and bottom */
 }
 

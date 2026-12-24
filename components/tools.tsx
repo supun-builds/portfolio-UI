@@ -1,12 +1,14 @@
 import type { Project, Tech } from "@/lib/api";
 import { projectsUsing } from "@/lib/projects";
 import { Reveal } from "./reveal";
+import { SectionJoin } from "./section-join";
 import { SectionTitle } from "./section-title";
 
 export function Tools({ technologies, projects }: { technologies: Tech[]; projects: Project[] }) {
   if (!technologies.length) return null;
   return (
     <section id="tools">
+      <SectionJoin kind="steps" />
       <div className="shell section-space">
         <SectionTitle title="Tools I" accent="build with">The languages, frameworks and services I reach for most.</SectionTitle>
         {/* Cards grow, so the last row always fills the width. */}
@@ -15,7 +17,7 @@ export function Tools({ technologies, projects }: { technologies: Tech[]; projec
             const used = projectsUsing(projects, t.id);
             return (
               <li key={t.id} className="min-w-0 grow basis-[calc(50%-0.5rem)] lg:basis-[calc(33.333%-1rem)] xl:basis-[calc(25%-1rem)]">
-                <Reveal order={i % 4} className="h-full">
+                <Reveal variant="flip" order={i % 4} className="h-full">
                   <div className="flex h-full flex-col gap-4 card card-small card-frame p-4 sm:flex-row sm:items-center md:p-5">
                     <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5">
                       {t.logoUrl ? (

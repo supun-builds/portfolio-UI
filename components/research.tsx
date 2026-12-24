@@ -5,6 +5,7 @@ import { Gallery } from "./gallery";
 import { ExternalIcon, GithubIcon } from "./icons";
 import { Notes } from "./notes";
 import { Reveal } from "./reveal";
+import { SectionJoin } from "./section-join";
 import { SectionTitle } from "./section-title";
 
 export function Research({ research, profile }: { research: ResearchItem[]; profile: Profile }) {
@@ -16,6 +17,7 @@ export function Research({ research, profile }: { research: ResearchItem[]; prof
 
   return (
     <section id="research">
+      <SectionJoin kind="dome" />
       <div className="shell section-space">
         <SectionTitle title="Research and" accent="writing">
           <p>{profile.researchSubtitle || "My final year thesis, conference abstracts and technical articles."}</p>
@@ -48,13 +50,13 @@ function ResearchCard({ item }: { item: ResearchItem }) {
       <div className={item.coverImageUrl ? "grid lg:grid-cols-[1fr_1.35fr]" : undefined}>
         {item.coverImageUrl && (
           <div className="p-5 pb-0 sm:p-8 sm:pb-0 lg:pr-0 lg:pb-8">
-            <Reveal variant="uncover" className="rounded-2xl">
+            <Reveal variant="uncover-side" className="rounded-2xl">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={item.coverImageUrl} alt={`Printed copy of the thesis: ${item.title}`} loading="lazy" className="aspect-[4/5] w-full rounded-2xl bg-raise object-cover" />
             </Reveal>
           </div>
         )}
-        <Reveal order={1} className="flex flex-col justify-center">
+        <Reveal variant="slide" order={2} className="flex flex-col justify-center">
           <div className="flex flex-col gap-6 p-5 sm:p-8 lg:p-12 lg:pr-16">
             <div>
               {badge && <p className="label text-gold">{badge}</p>}
