@@ -218,6 +218,37 @@ section[id] { scroll-margin-top: 4rem; }
 @media (width >= 48rem) { .ribbon { font-size: 1.75rem; } }
 @keyframes ribbon { to { transform: translateX(-50%); } }
 
+/* ── Certificates: cards on the inside of a turning circle, seen from near its middle ── */
+/* Each card's place is set in certifications.tsx. The middle card is shown at its real size, and nearer ones look larger. */
+.certs {
+  --card: 46vw; --text: 5.25rem;
+  --radius: calc(var(--card) * 2.86); /* leaves a small gap between cards that are 24 degrees apart */
+  --eye: calc(var(--radius) * 1.4);
+  position: relative; height: calc((var(--card) * 0.75 + var(--text)) * 1.65); overflow: hidden;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+@media (width >= 48rem) { .certs { --card: 25vw; } }
+@media (width >= 64rem) { .certs { --card: 17vw; } }
+.cert { position: absolute; left: calc(50% - var(--card) / 2); top: calc(50% - (var(--card) * 0.75 + var(--text)) / 2); width: var(--card); }
+.cert-card {
+  display: block; width: 100%; text-align: left; border: 1px solid var(--color-line); background: var(--color-panel);
+  transition: transform 500ms var(--ease-settle), opacity 500ms var(--ease-settle), border-color 300ms var(--ease-settle), box-shadow 500ms var(--ease-settle);
+}
+.cert-text { display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; height: var(--text); padding-inline: 0.75rem; border-top: 1px solid var(--color-line); }
+.certs[data-hold="true"] .cert-card { opacity: 0.35; }
+.certs .cert:focus-within { z-index: 2 !important; } /* above the place set by script */
+.certs .cert-card:focus-visible { opacity: 1; transform: scale(var(--grow, 1)); border-color: var(--color-rose); box-shadow: 0 0 3rem rgb(209 31 66 / 0.5); }
+@media (hover: hover) {
+  .certs .cert:hover { z-index: 3 !important; }
+  .certs .cert-card:hover { opacity: 1; transform: scale(var(--grow, 1)); border-color: var(--color-rose); box-shadow: 0 0 3rem rgb(209 31 66 / 0.5); }
+}
+
+/* The large view: a shade, the panel, and a copy of the picture that flies between the card and the panel. */
+.cert-view { overflow: visible; max-height: none; background: transparent; }
+.cert-view::backdrop { background: transparent; }
+.cert-shade { position: fixed; inset: 0; background: rgb(5 4 6 / 0.9); }
+.cert-fly { position: fixed; max-width: none; object-fit: contain; pointer-events: none; will-change: transform; }
+
 /* ── Scroll transitions, driven by <Reveal> ── */
 [data-reveal] > * { transition: transform 900ms var(--delay, 0ms) var(--ease-settle), opacity 900ms var(--delay, 0ms) var(--ease-settle); }
 [data-reveal="rise"][data-state="wait"] > * { opacity: 0; transform: translateY(4rem); }
@@ -233,6 +264,7 @@ section[id] { scroll-margin-top: 4rem; }
 
 @supports (overflow: clip) {
   .hero, .hero-name-half, [data-reveal="heading"], [data-reveal="uncover"] { overflow: clip; }
+  .certs { overflow: clip visible; } /* a grown card and its glow may reach past the top and bottom */
 }
 
 @keyframes settle { from { opacity: 0; } to { opacity: 1; } }
@@ -250,4 +282,5 @@ dialog::backdrop { background: rgb(5 4 6 / 0.9); }
   .hero-letter, .hero-roll, .hero-ember, .hero-silk, .hero-horizon::before, .hero-portrait img, .ribbon-track, .settle { animation: none; }
   [data-reveal] > *, [data-reveal]::after { transition: none; }
   .btn:active { transform: none; }
+  .cert-card { transition: none; }
 }

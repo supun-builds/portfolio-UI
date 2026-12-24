@@ -1,4 +1,5 @@
 import { getPortfolio } from "@/lib/api";
+import { Certifications } from "@/components/certifications";
 import { Connect } from "@/components/connect";
 import { Hero } from "@/components/hero";
 import { ArrowUpIcon } from "@/components/icons";
@@ -11,11 +12,12 @@ import { Work } from "@/components/work";
 export const revalidate = 60;
 
 export default async function Home() {
-  const { profile, projects, technologies, research } = await getPortfolio();
+  const { profile, projects, technologies, research, certifications } = await getPortfolio();
   const name = profile.fullName || "Supun Silva";
   const links = [
     { label: "Work", id: "work" },
     ...(research.length ? [{ label: "Research", id: "research" }] : []),
+    ...(certifications.length ? [{ label: "Certificates", id: "certificates" }] : []),
     ...(technologies.length ? [{ label: "Tools", id: "tools" }] : []),
   ];
   return (
@@ -29,6 +31,7 @@ export default async function Home() {
           <Ribbons words={technologies.map((t) => t.name)} />
           <Work projects={projects} />
           <Research research={research} profile={profile} />
+          <Certifications certifications={certifications} />
           <Tools technologies={technologies} projects={projects} />
           <Connect profile={profile} />
         </div>

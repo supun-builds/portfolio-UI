@@ -29,10 +29,12 @@ const RIBBONS: Ribbon[] = [
 
 /** The motion is slow, so 30 frames a second look the same as 60 and cost half. */
 const FRAME_MS = 1000 / 30;
+/** On a weak device the ribbons are redrawn half as often, then a quarter as often, but they never stop. */
+const SLOWEST_MS = FRAME_MS * 4;
 /**
- * Time lost to frames slower than 30 a second adds up, and good frames win it back. At the limit the picture stays
- * still, so scrolling is smooth. Phones in low power mode run at exactly 30 (33 ms), so they stay under it.
- * One frame counts for at most LONG_MS, so a short hiccup while loading does not stop the ribbons.
+ * Time lost to frames slower than 30 a second adds up, and good frames win it back. At the limit the ribbons are
+ * redrawn less often, so scrolling is smooth. Phones in low power mode run at exactly 30 (33 ms), so they stay under it.
+ * One frame counts for at most LONG_MS, so a short hiccup while loading does not count as a weak device.
  */
 const OK_MS = 35, LONG_MS = 45, SLOW_LIMIT = 400;
 
@@ -41,7 +43,8 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
   ctx.globalCompositeOperation = "lighter";
   // Narrow screens show a calmer stretch of the same ribbons instead of squeezing them all in.
   const narrow = Math.min(1, Math.max(0.45, w / 1100));
-  ctx.globalAlpha = 0.6 + 0.4 * narrow;
+  // Fewer ribbons overlap there, so each one is brighter.
+  const glow = 1 + 0.9 * (1 - narrow);
   const threads = Math.round(14 * narrow), points = Math.round(48 * narrow);
   for (const r of RIBBONS) {
     const middle: number[] = [], open: number[] = [];
@@ -60,7 +63,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
       g.addColorStop(1, `rgb(${color} / ${alpha * 0.45})`);
       return g;
     };
-    const body = across(r.body, r.alpha), thread = across(r.edge, r.alpha * 0.55), edge = across(r.edge, 0.4 * narrow);
+    const body = across(r.body, r.alpha * glow), thread = across(r.edge, r.alpha * 0.55 * glow), edge = across(r.edge, 0.4 * glow);
     const x = (i: number) => (i / points) * w;
 
     ctx.beginPath();
@@ -90,22 +93,25 @@ export function HeroSilk() {
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let w = 0, h = 0, frame = 0, before = 0, last = 0, time = 8, slow = 0, visible = false;
+    let w = 0, h = 0, frame = 0, before = 0, last = 0, time = 8, slow = 0, pace = FRAME_MS, visible = false;
 
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
       slow = Math.max(0, slow + Math.min(now - before, LONG_MS) - OK_MS);
       before = now;
-      if (slow > SLOW_LIMIT) return cancelAnimationFrame(frame);
+      if (slow > SLOW_LIMIT && pace < SLOWEST_MS) {
+        pace *= 2;
+        slow = 0;
+      }
       const passed = now - last;
-      if (passed < FRAME_MS - 4) return;
+      if (passed < pace - 4) return;
       last = now;
-      time += Math.min(passed, 100) / 1000; // after a pause, carry on instead of jumping
+      time += Math.min(passed, 200) / 1000; // after a pause, carry on instead of jumping
       draw(ctx, w, h, time);
     };
     const update = () => {
       cancelAnimationFrame(frame);
-      if (visible && !reduce.matches && slow <= SLOW_LIMIT) frame = requestAnimationFrame(tick);
+      if (visible && !reduce.matches) frame = requestAnimationFrame(tick);
     };
     const resize = new ResizeObserver(() => {
       const scale = Math.min(window.devicePixelRatio || 1, 1.5); // soft shapes do not need full phone resolution
@@ -118,7 +124,8 @@ export function HeroSilk() {
     });
     const view = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      slow = 0; // a slow page load should not switch it off for the whole visit
+      slow = 0; // a slow page load should not hold it back for the whole visit
+      pace = FRAME_MS;
       update();
     });
 
