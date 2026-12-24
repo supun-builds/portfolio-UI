@@ -14,8 +14,8 @@ export function Connect({ profile }: { profile: Profile }) {
   ].filter(([, value]) => value);
 
   return (
-    <section id="connect" className="border-t border-line">
-      <div className="shell grid items-start gap-10 py-16 md:py-24 lg:grid-cols-[1fr_1.35fr] lg:gap-16">
+    <section id="connect">
+      <div className="shell grid items-start section-space gap-10 lg:grid-cols-[1fr_1.35fr] lg:gap-16">
         <div>
           <Reveal variant="heading"><h2 className="heading-3 md:heading-2 lg:heading-1">Let&apos;s <Accent>connect</Accent></h2></Reveal>
           <p className="body-3 mt-4 max-w-[44ch] text-mute lg:mt-6 lg:text-xl lg:leading-8">{intro}</p>

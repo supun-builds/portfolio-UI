@@ -14,8 +14,8 @@ export function Research({ research, profile }: { research: ResearchItem[]; prof
   ].filter(([, url]) => url);
 
   return (
-    <section id="research" className="border-t border-line">
-      <div className="shell py-16 md:py-24">
+    <section id="research">
+      <div className="shell section-space">
         <SectionTitle title="Research and" accent="writing">
           <p>{profile.researchSubtitle || "My final year thesis, conference abstracts and technical articles."}</p>
           {profiles.length > 0 && (

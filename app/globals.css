@@ -4,6 +4,7 @@
   --color-night: #0a090b;
   --color-panel: #141115;
   --color-raise: #1f1a1f;
+  --color-wine: #1c0b13;
   --color-line: #3a2e34;
   --color-cream: #f3ebdf;
   --color-mute: #b5a9a2;
@@ -32,6 +33,25 @@
 @utility label { font-family: var(--font-mono); font-size: 0.75rem; line-height: 1rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
 
 @utility shell { margin-inline: auto; width: 100%; max-width: 100rem; padding-inline: 1.25rem; @media (width >= 48rem) { padding-inline: 2.5rem; } }
+
+/* The space above and below the content of every section. Change it here only. */
+:root { --section-space: 3.5rem; }
+@media (width >= 48rem) { :root { --section-space: 5rem; } }
+@utility section-space { padding-block: var(--section-space); }
+
+/* Sections touch, and take turns between two shades, so no line or gap is needed to tell them apart. */
+.sections { position: relative; z-index: 10; background: var(--color-night); }
+.sections > section:nth-of-type(even) { background: var(--color-wine); }
+.sections > section:first-of-type { padding-top: var(--over); }
+
+/* The ribbons lie across the join of the hero and the first section. --over is how far they reach into each of the two. */
+:root { --over: 0rem; }
+.has-ribbons {
+  --slant: 2.4deg;
+  --reach: calc(2.22vw + 0.85rem); /* how far the slanted bands reach past their own row */
+  --over: calc(var(--reach) + 1.35rem); /* plus half the height of a band */
+}
+@media (width >= 48rem) { .has-ribbons { --slant: 1.4deg; --reach: calc(1.3vw + 1.3rem); --over: calc(var(--reach) + 2.1rem); } }
 
 @utility btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
@@ -66,11 +86,11 @@ section[id] { scroll-margin-top: 4rem; }
 
 /* ── Hero: giant name, portrait in front of it, crimson horizon behind both ── */
 /* Safari before 16 has no container units and no overflow: clip. The older equivalents are the default, and @supports adds the newer ones. */
-.hero { position: relative; overflow: hidden; }
+.hero { position: relative; z-index: 0; overflow: hidden; } /* z-index keeps the hero layers below the ribbons */
 .hero-layer { transform: translate3d(0, calc(var(--scroll, 0px) * var(--share, 0)), 0); }
 .hero-stage {
   --stage: calc(100vw - 2.5rem); /* the screen less the .shell padding */
-  container-type: inline-size; position: relative; padding-block: 1.5rem 3rem;
+  container-type: inline-size; position: relative; padding-block: 1.5rem calc(var(--section-space) + var(--over));
 }
 @media (width >= 48rem) { .hero-stage { --stage: calc(min(100vw, 100rem) - 5rem); } }
 @supports (width: 1cqw) { .hero-stage { --stage: 100cqw; } }
@@ -79,13 +99,30 @@ section[id] { scroll-margin-top: 4rem; }
   display: flex; justify-content: space-between;
   font-family: var(--font-display); font-size: var(--name-size); line-height: 1; font-weight: 400; text-transform: uppercase;
 }
-.hero-name-half { display: flex; overflow: hidden; }
+/* The extra room on the right keeps the side of the last letter from being cut. */
+.hero-name-half { display: flex; overflow: hidden; padding-right: 0.05em; margin-right: -0.05em; }
 .hero-letter { animation: letter-rise 1200ms calc(200ms + var(--i) * 90ms) var(--ease-settle) both; }
-/* Three stacked copies (cream, crimson, cream), so the loop ends exactly where it began. */
 .hero-roll { position: relative; display: block; animation: letter-roll 8s calc(3.2s + var(--i) * 110ms) var(--ease-settle) infinite; }
-.hero-roll::before, .hero-roll::after { content: attr(data-letter); position: absolute; left: 0; }
-.hero-roll::before { top: 100%; color: var(--color-crimson); }
-.hero-roll::after { top: 200%; }
+/* A solid block letter: the letter itself and its stacked shadows are the sides, ::after is the lit face on top. */
+.hero-block {
+  --depth: 0.1em; --edge: #fff; --side: #51464a; --face: linear-gradient(#fff 12%, #f3ebdf 42%, #a1958d 90%);
+  position: relative; display: block; padding-bottom: 0.05em; color: var(--side); /* the padding makes room for the sides */
+  text-shadow: -0.005em -0.005em 0 var(--edge),
+    calc(var(--depth) * 0.025) calc(var(--depth) * 0.05) 0 var(--side), calc(var(--depth) * 0.05) calc(var(--depth) * 0.1) 0 var(--side),
+    calc(var(--depth) * 0.075) calc(var(--depth) * 0.15) 0 var(--side), calc(var(--depth) * 0.1) calc(var(--depth) * 0.2) 0 var(--side),
+    calc(var(--depth) * 0.125) calc(var(--depth) * 0.25) 0 var(--side), calc(var(--depth) * 0.15) calc(var(--depth) * 0.3) 0 var(--side),
+    calc(var(--depth) * 0.175) calc(var(--depth) * 0.35) 0 var(--side), calc(var(--depth) * 0.2) calc(var(--depth) * 0.4) 0 var(--side),
+    calc(var(--depth) * 0.225) calc(var(--depth) * 0.45) 0 var(--side), calc(var(--depth) * 0.25) calc(var(--depth) * 0.5) 0 var(--side),
+    calc(var(--depth) * 0.275) calc(var(--depth) * 0.55) 0 var(--side), calc(var(--depth) * 0.3) calc(var(--depth) * 0.6) 0 var(--side),
+    calc(var(--depth) * 0.325) calc(var(--depth) * 0.65) 0 var(--side), calc(var(--depth) * 0.35) calc(var(--depth) * 0.7) 0 var(--side),
+    calc(var(--depth) * 0.375) calc(var(--depth) * 0.75) 0 var(--side), calc(var(--depth) * 0.4) calc(var(--depth) * 0.8) 0 var(--side),
+    calc(var(--depth) * 0.425) calc(var(--depth) * 0.85) 0 var(--side), calc(var(--depth) * 0.45) calc(var(--depth) * 0.9) 0 var(--side),
+    calc(var(--depth) * 0.475) calc(var(--depth) * 0.95) 0 var(--side), calc(var(--depth) * 0.5) calc(var(--depth) * 1) 0 var(--side);
+}
+.hero-block::after { content: attr(data-letter); position: absolute; inset: 0; background: var(--face); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+.hero-block:nth-child(n + 2) { position: absolute; left: 0; top: 100%; }
+.hero-block:nth-child(2) { --edge: #ff8fa3; --side: #5c0b20; --face: linear-gradient(#ff4d6b 12%, #d11f42 45%, #b81b3c 90%); }
+.hero-block:nth-child(3) { top: 200%; }
 .hero-ember { position: absolute; border-radius: 50%; background: var(--color-rose); box-shadow: 0 0 0.75rem 1px var(--color-crimson); opacity: 0; animation: ember linear infinite; }
 .hero[data-paused="true"] * , .hero[data-paused="true"] *::before, .hero[data-paused="true"] *::after { animation-play-state: paused; }
 .hero-role {
@@ -112,7 +149,7 @@ section[id] { scroll-margin-top: 4rem; }
 .hero-horizon {
   position: absolute; left: var(--peak-x); top: var(--peak-y); width: var(--disc); aspect-ratio: 1; margin-left: calc(var(--disc) / -2); border-radius: 50%;
   border-top: 2px solid var(--color-rose); background: var(--color-night);
-  box-shadow: 0 -0.5rem 3rem rgb(209 31 66 / 0.6), 0 -3rem 10rem rgb(209 31 66 / 0.4), inset 0 2rem 7rem rgb(209 31 66 / 0.32);
+  box-shadow: 0 -0.5rem 2.5rem rgb(209 31 66 / 0.4), 0 -3rem 10rem rgb(209 31 66 / 0.18), inset 0 2rem 7rem rgb(209 31 66 / 0.16);
 }
 /* A soft dark patch behind the small text, and behind the name, keeps it readable when a bright ribbon passes. */
 .hero-role { position: relative; z-index: -1; }
@@ -139,18 +176,47 @@ section[id] { scroll-margin-top: 4rem; }
     position: absolute; bottom: 0; left: calc(50% + var(--name-shift) * var(--name-size)); margin: 0; translate: -50% 0;
     width: calc(var(--stage) * 0.41); max-width: none; height: calc(100% - 2rem - var(--name-size) * 0.42);
   }
-  .hero-copy { position: absolute; inset-inline: 0; bottom: 3.5rem; flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  .hero-copy { position: absolute; inset-inline: 0; bottom: max(3.5rem, calc(var(--over) + 2rem)); flex-direction: row; align-items: flex-end; justify-content: space-between; }
   /* Only the corner behind the intro text stays dark. */
-  .hero-sky { --peak-x: 53%; --peak-y: 48%; --disc: 150vw; mask-image: radial-gradient(54% 108% at 6% 100%, transparent 66%, #000); }
+  .hero-sky { --peak-x: 53%; --peak-y: 48%; --disc: 150vw; mask-image: radial-gradient(54% 108% at 6% calc(100% - var(--over)), transparent 66%, #000); }
   .hero-silk { height: 100%; mask-image: none; }
 }
+/* The intro text is tallest on small laptops, so the hero grows by as much as the ribbons lift that text. */
+@media (64rem <= width < 90rem) { .has-ribbons .hero { min-height: calc(45.25rem + var(--over)); } }
 /* Wider screens leave the intro text lower down, so less needs to be dark. */
-@media (width >= 80rem) { .hero-sky { mask-image: radial-gradient(46% 72% at 6% 100%, transparent 62%, #000); } }
+@media (width >= 80rem) { .hero-sky { mask-image: radial-gradient(46% 72% at 6% calc(100% - var(--over)), transparent 62%, #000); } }
 @keyframes letter-rise { from { transform: translateY(105%); } to { transform: none; } }
 @keyframes letter-roll { 0% { transform: none; } 9%, 26% { transform: translateY(-100%); } 35%, 100% { transform: translateY(-200%); } }
 @keyframes orbit { to { transform: rotate(1turn); } }
 @keyframes ember { 0% { opacity: 0; transform: none; } 15% { opacity: 1; } 70% { opacity: 0.6; } 100% { opacity: 0; transform: translate(1.5rem, -16rem) scale(0.4); } }
 @keyframes portrait-rise { from { opacity: 0; transform: translateY(14%); } to { opacity: 1; transform: none; } }
+
+/* ── Crossing ribbons between the hero and the work ── */
+/* The bands sit a little apart, so the names on the back one can be read along most of its length. */
+.ribbons {
+  position: absolute; z-index: 1; inset-inline: 0; top: 0; transform: translateY(-50%);
+  display: grid; align-items: center; overflow: hidden; padding-block: var(--reach);
+}
+/* Wider than the screen, so the slanted ends stay out of sight. */
+.ribbon {
+  grid-area: 1 / 1; width: 106vw; margin-left: -3vw; overflow: hidden; padding-block: 0.7em;
+  font-family: var(--font-display); font-size: 1.125rem; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap;
+}
+.ribbon-back { background: var(--color-cream); color: var(--color-night); transform: translateY(0.75em) rotate(var(--slant)); }
+.ribbon-front { background: var(--color-crimson); color: #fff; transform: translateY(-0.75em) rotate(calc(var(--slant) * -1)); box-shadow: 0 0.5rem 2rem rgb(10 9 11 / 0.55); }
+.ribbon-track { display: flex; width: max-content; animation: ribbon linear infinite; }
+.ribbon-back .ribbon-track { animation-direction: reverse; }
+.ribbon-copy { display: flex; flex: none; }
+.ribbon-word { display: flex; align-items: center; flex: none; }
+.ribbon-word::after {
+  content: ""; width: 0.6em; height: 0.6em; margin-inline: 0.9em; background: var(--color-crimson);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+.ribbon-front .ribbon-word::after { background: var(--color-cream); }
+.ribbons[data-paused="true"] .ribbon-track { animation-play-state: paused; }
+@media (hover: hover) { .ribbons:hover .ribbon-track { animation-play-state: paused; } }
+@media (width >= 48rem) { .ribbon { font-size: 1.75rem; } }
+@keyframes ribbon { to { transform: translateX(-50%); } }
 
 /* ── Scroll transitions, driven by <Reveal> ── */
 [data-reveal] > * { transition: transform 900ms var(--delay, 0ms) var(--ease-settle), opacity 900ms var(--delay, 0ms) var(--ease-settle); }
@@ -181,7 +247,7 @@ dialog::backdrop { background: rgb(5 4 6 / 0.9); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .hero-letter, .hero-roll, .hero-ember, .hero-silk, .hero-horizon::before, .hero-portrait img, .settle { animation: none; }
+  .hero-letter, .hero-roll, .hero-ember, .hero-silk, .hero-horizon::before, .hero-portrait img, .ribbon-track, .settle { animation: none; }
   [data-reveal] > *, [data-reveal]::after { transition: none; }
   .btn:active { transform: none; }
 }
