@@ -1,15 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { type CSSProperties, useEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
-import { lightOn, placeAt, poseAt, SIDES, type Stop } from "@/lib/cube-path";
+import { paintOn, placeAt, poseAt, SIDES, type Stop } from "@/lib/cube-path";
 
 /** The cube stands on a corner's edge at rest, so three sides can be seen. */
 const YAW_AT_REST = 45;
-/** The neon of its edges and numbers: pink on the left, blue on the right. */
-const INK_LEFT = [255, 62, 190], INK_RIGHT = [56, 190, 255];
-/** A side is painted again only when its light changes by this share or its angles by this many degrees. The small cube of phones needs less. */
-const STEPS = [0.04, 4], STEPS_SMALL = [0.12, 15];
 /** How quickly it catches up with the scroll. Higher is tighter. */
 const FOLLOW = 11;
 
@@ -18,6 +14,11 @@ const ROOM = 0.42;
 const LARGEST = 1.6;
 /** In a lane it sways once in about this many times its size. */
 const SWAY = 3.4;
+
+/** Where the cube is on the screen now, in px and degrees. */
+let place: { x: number; y: number; size: number; tilt: number; yaw: number } | null = null;
+/** For the loading screen, whose cube flies there. Null while there is no cube on the page. */
+export const cubeOnPage = () => place;
 
 type Way = "point" | "enter" | "straight" | "lane" | "rest";
 
@@ -64,6 +65,21 @@ function findStops(size: number): Stop[] {
   return stops.sort((a, b) => a.y - b.y).filter((s, i) => !i || s.y > stops[i - 1].y);
 }
 
+/** The six sides. `turn` is how it already stands before the script takes over. */
+export function CubeSides({ turn }: { turn?: number }) {
+  return (
+    <div className="cube-body" style={turn === undefined ? undefined : { transform: `rotateX(-28deg) rotateY(${turn}deg)` }}>
+      {SIDES.map((side, i) => (
+        <div
+          key={i}
+          className="cube-side"
+          style={{ transform: `rotateY(${side[1]}deg) rotateX(${side[0]}deg) translateZ(calc(var(--cube) / 2))`, ...(turn === undefined ? null : paintOn(side, 0, turn, false)) } as CSSProperties}
+        />
+      ))}
+    </div>
+  );
+}
+
 /**
  * A cube that rolls down the page with the scroll, from the first stop to the last. It lies above the shades of the sections
  * and below their content, and is fixed to the screen, so it never trembles while the page moves. With reduced motion it
@@ -108,16 +124,13 @@ export function Cube() {
       el.style.transform = `translate3d(${(pose.x - size / 2).toFixed(2)}px, ${(pose.top - size / 2).toFixed(2)}px, 0) scale(${pose.scale.toFixed(3)})`;
       body.style.transform = `rotateX(${(pose.roll - 28).toFixed(2)}deg) rotateY(${yaw.toFixed(2)}deg)`;
       sides.forEach((side, i) => {
-        const light = lightOn(SIDES[i], pose.roll, yaw);
-        if (light.front < -0.25) return; // turned away, nobody sees it
-        const [share, angle] = size < 64 ? STEPS_SMALL : STEPS;
-        const snap = (n: number, step: number) => +(Math.round(n / step) * step).toFixed(3);
-        const right = snap(light.right, share);
-        const paint = `--up:${snap(light.up, share)};--right:${right};--level:${snap(light.level, share)};--down:${snap(light.down, angle)}deg;--left:${snap(light.left, angle)}deg;--ink:${INK_LEFT.map((c, k) => Math.round(c + (INK_RIGHT[k] - c) * right)).join(" ")}`;
-        if (paint === painted[i]) return;
-        painted[i] = paint;
-        paint.split(";").forEach((rule) => { const [name, value] = rule.split(":"); side.style.setProperty(name, value); });
+        const paint = paintOn(SIDES[i], pose.roll, yaw, size < 64);
+        const key = paint && Object.values(paint).join();
+        if (!paint || key === painted[i]) return;
+        painted[i] = key!;
+        Object.entries(paint).forEach(([name, value]) => side.style.setProperty(name, value));
       });
+      place = { x: pose.x, y: pose.top, size: size * pose.scale, tilt: pose.roll - 28, yaw };
       showTrails(pose);
       // Light on the floor, strongest where it stands: at the start and at the end.
       const away = Math.min(share, 1 - share) * scrollable;
@@ -149,7 +162,10 @@ export function Cube() {
       stops = findStops(size);
       scrollable = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       el.dataset.on = String(stops.length > 1);
-      if (stops.length < 2) return;
+      if (stops.length < 2) {
+        place = null;
+        return;
+      }
       drawTrails();
       if (reduce.matches) {
         // Part of the page instead of the screen, at the last stop.
@@ -172,6 +188,7 @@ export function Cube() {
     reduce.addEventListener("change", restart);
     return () => {
       cancelAnimationFrame(frame);
+      place = null;
       sizes.disconnect();
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", move);
@@ -182,11 +199,7 @@ export function Cube() {
   return (
     <div ref={ref} aria-hidden="true" className="cube">
       <div className="cube-floor" />
-      <div className="cube-body">
-        {SIDES.map(([x, y], i) => (
-          <div key={i} className="cube-side" style={{ transform: `rotateY(${y}deg) rotateX(${x}deg) translateZ(calc(var(--cube) / 2))` }} />
-        ))}
-      </div>
+      <CubeSides />
     </div>
   );
 }

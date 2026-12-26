@@ -4,6 +4,7 @@ import { Connect } from "@/components/connect";
 import { Cube } from "@/components/cube";
 import { Hero } from "@/components/hero";
 import { ArrowUpIcon } from "@/components/icons";
+import { Loader } from "@/components/loader";
 import { Nav } from "@/components/nav";
 import { Research } from "@/components/research";
 import { Ribbons } from "@/components/ribbons";
@@ -23,6 +24,7 @@ export default async function Home() {
   ];
   return (
     <>
+      <Loader />
       <a href="#work" className="btn btn-primary sr-only z-50 focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-4 focus:py-2">Skip to projects</a>
       <Nav name={name} links={links} />
       <main className={technologies.length ? "has-ribbons" : undefined}>

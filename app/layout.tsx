@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Cormorant_Garamond, Inter, JetBrains_Mono } from "next/font/google";
+import { Anton, Cormorant_Garamond, Inter, JetBrains_Mono, Sacramento } from "next/font/google";
 import { getPortfolio } from "@/lib/api";
+import { LOADER_SCRIPT } from "@/lib/loader";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -11,7 +12,9 @@ const anton = Anton({ variable: "--font-anton", weight: "400", subsets: ["latin"
 const cormorant = Cormorant_Garamond({ variable: "--font-cormorant", weight: "600", style: ["normal", "italic"], subsets: ["latin"], display: "swap" });
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], display: "swap" });
-const fonts = [anton, cormorant, inter, jetbrains].map((f) => f.variable).join(" ");
+// Only on the loading screen, so it is not fetched ahead on visits that do not show it.
+const script = Sacramento({ variable: "--font-sacramento", weight: "400", subsets: ["latin"], display: "swap", preload: false });
+const fonts = [anton, cormorant, inter, jetbrains, script].map((f) => f.variable).join(" ");
 
 export const viewport: Viewport = {
   themeColor: "#0a090b",
@@ -168,10 +171,10 @@ export default async function RootLayout({
   };
 
   return (
-    // The script may add data-theme before React starts, so a difference on this one element is expected.
+    // The script may add data-theme and data-loading before React starts, so a difference on this one element is expected.
     <html lang="en" className={fonts} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + ";" + LOADER_SCRIPT }} />
         <meta name="thumbnail" content={photoUrl} />
         <link rel="image_src" href={photoUrl} />
         <script

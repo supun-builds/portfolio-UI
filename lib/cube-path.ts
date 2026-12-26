@@ -62,3 +62,25 @@ export function lightOn([turnX, turnY]: (typeof SIDES)[number], roll: number, ya
     left: Math.atan2(-across[0], along[0]) / RAD,
   };
 }
+
+/** The neon of its edges and numbers: pink on the left, blue on the right. */
+const INK_LEFT = [255, 62, 190], INK_RIGHT = [56, 190, 255];
+/** A side is painted again only when its light changes by this share or its angles by this many degrees. The small cube of phones needs less. */
+const STEPS = [0.04, 4], STEPS_SMALL = [0.12, 15];
+const snap = (n: number, step: number) => +(Math.round(n / step) * step).toFixed(3);
+
+/** The light on one side as CSS variables for .cube-side, or null when it is turned away and nobody sees it. */
+export function paintOn(side: (typeof SIDES)[number], roll: number, yaw: number, small: boolean): Record<`--${string}`, string> | null {
+  const light = lightOn(side, roll, yaw);
+  if (light.front < -0.25) return null;
+  const [share, angle] = small ? STEPS_SMALL : STEPS;
+  const right = snap(light.right, share);
+  return {
+    "--up": `${snap(light.up, share)}`,
+    "--right": `${right}`,
+    "--level": `${snap(light.level, share)}`,
+    "--down": `${snap(light.down, angle)}deg`,
+    "--left": `${snap(light.left, angle)}deg`,
+    "--ink": INK_LEFT.map((c, k) => Math.round(c + (INK_RIGHT[k] - c) * right)).join(" "),
+  };
+}
